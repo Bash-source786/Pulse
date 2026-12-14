@@ -14,21 +14,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - run: npm install
       - run: npm run typecheck
       - run: npm run build
-
-  verify-android:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: android-actions/setup-android@v3
-      - name: Install Android SDK
-        run: yes | sdkmanager --licenses
-      - name: Check Android project files
-        run: test -f apps/android/settings.gradle.kts && test -f apps/android/app/src/main/AndroidManifest.xml
+      - name: Verify native source foundations are present
+        run: |
+          test -f apps/android/settings.gradle.kts
+          test -f apps/android/app/src/main/AndroidManifest.xml
+          test -f apps/android/app/src/main/java/inc/pulse/operator/MainActivity.kt
+          test -f apps/ios/Pulse/PulseApp.swift
+          test -f apps/ios/Pulse/PulseIntents.swift
