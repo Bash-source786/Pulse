@@ -97,7 +97,12 @@ export default function Home() {
     }
   }
 
-  async function signOut() {\n    await fetch("/api/auth/logout", { method: "POST" });\n    window.location.assign("/login");\n  }\n\n  function clearHistory() {
+  async function signOut() {
+    await fetch("/api/auth/logout", { method: "POST" });
+    window.location.assign("/login");
+  }
+
+  function clearHistory() {
     setActivities([]);
     setResult("");
     setNotice("Local activity history cleared.");
