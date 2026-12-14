@@ -1,6 +1,6 @@
 import { NextRequest,NextResponse } from "next/server";
 import { getPool } from "@/lib/db";
-import { createTaskPlan } from "@/lib/task-planner";
+import { createTaskPlan, type PlannedAction } from "@/lib/task-planner";
 import { actionFingerprint } from "@/lib/action-policy";
 export const runtime="nodejs";export const maxDuration=60;
 export async function GET(){
