@@ -1,6 +1,6 @@
-# Tether native app
+# Pulse native app
 
-This is the Expo / React Native client for iOS and Android. It talks directly to Tether's own agent API; it does not connect to OpenClaw.
+This is the Expo / React Native client for iOS and Android. It talks directly to Pulse's own agent API; it does not connect to OpenClaw.
 
 ## Run
 
@@ -10,7 +10,7 @@ npm install
 npx expo start
 ```
 
-Set `EXPO_PUBLIC_TETHER_API_URL` if the API is hosted somewhere other than the production Railway URL.
+Set `EXPO_PUBLIC_PULSE_API_URL` if the API is hosted somewhere other than the production Railway URL.
 
 The app uses the existing private workspace login endpoint. Native cookie persistence varies by platform and must be tested on physical iOS and Android devices before release.
 
