@@ -1,0 +1,26 @@
+name: Pulse
+options:
+  bundleIdPrefix: inc.pulse
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    GENERATE_INFOPLIST_FILE: YES
+    INFOPLIST_KEY_CFBundleDisplayName: Pulse
+    INFOPLIST_KEY_NS microphoneUsageDescription: Pulse uses the microphone only when you start a voice session.
+targets:
+  Pulse:
+    type: application
+    platform: iOS
+    sources:
+      - path: Pulse
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: inc.pulse.operator
+        PRODUCT_NAME: Pulse
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "5.9"
