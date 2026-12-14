@@ -3,7 +3,7 @@ export type AgentResult =
   | { status: "not_configured"; message: string }
   | { status: "failed"; message: string };
 
-type ChatMessage = { role: "system" | "user" | "assistant" | "tool"; content: string; tool_call_id?: string };
+type ChatMessage = { role: "system" | "user" | "assistant" | "tool"; content: string; tool_call_id?: string; tool_calls?: ToolCall[] };
 type ToolCall = { id: string; type: "function"; function: { name: string; arguments: string } };
 
 const TOOLS = [{
@@ -70,7 +70,7 @@ export async function submitToAgent(task: string, history: Array<{ role: "user" 
       const choice = (data as { choices?: Array<{ message?: { content?: unknown; tool_calls?: ToolCall[] } }> }).choices?.[0]?.message;
       if (!choice) return { status: "failed", message: "The AI provider returned no assistant message." };
       if (choice.tool_calls?.length) {
-        messages.push({ role: "assistant", content: typeof choice.content === "string" ? choice.content : "" });
+        messages.push({ role: "assistant", content: typeof choice.content === "string" ? choice.content : "", tool_calls: choice.tool_calls });
         for (const call of choice.tool_calls) {
           const output = await runTool(call.function.name, call.function.arguments);
           messages.push({ role: "tool", tool_call_id: call.id, content: output });
