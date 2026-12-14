@@ -5,8 +5,8 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function GET() {
-  const configured = Boolean(process.env.TETHER_MODEL_API_URL && process.env.TETHER_MODEL_API_KEY);
-  return NextResponse.json({ configured, engine: "tether-native-agent" }, { headers: { "Cache-Control": "no-store" } });
+  const configured = Boolean((process.env.PULSE_MODEL_API_URL || process.env.TETHER_MODEL_API_URL) && (process.env.PULSE_MODEL_API_KEY || process.env.TETHER_MODEL_API_KEY));
+  return NextResponse.json({ configured, engine: "pulse-native-agent" }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function POST(request: NextRequest) {
