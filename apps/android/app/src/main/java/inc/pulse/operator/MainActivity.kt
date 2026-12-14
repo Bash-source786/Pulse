@@ -23,6 +23,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             var instruction by remember { mutableStateOf("") }
             var apps by remember { mutableStateOf(emptyList<AppCapability>()) }
+            var accessibilityEnabled by remember { mutableStateOf(discovery.accessibilityServiceEnabled()) }
             MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFFC5F36B), background = Color(0xFF0B0D10), surface = Color(0xFF151A20))) {
                 Surface(Modifier.fillMaxSize(), color = Color(0xFF0B0D10)) {
                     Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -31,7 +32,9 @@ class MainActivity : ComponentActivity() {
                         Text("Delegate a task. Pulse reports device actions only after a native capability verifies them.", color = Color.LightGray)
                         OutlinedTextField(instruction, { instruction = it }, Modifier.fillMaxWidth(), label = { Text("What should I take care of?") }, minLines = 2)
                         Text("Task execution will appear here when the secure device-to-agent channel is connected.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
-                        OutlinedButton(onClick = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) { Text("Review screen interaction permission") }
+                        Text("Screen inspection permission: ${if (accessibilityEnabled) "Enabled" else "Not enabled"}", color = Color.LightGray)
+                        OutlinedButton(onClick = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) { Text("Open Android permission settings") }
+                        TextButton(onClick = { accessibilityEnabled = discovery.accessibilityServiceEnabled() }) { Text("Refresh permission status") }
                         Button(onClick = { apps = discovery.discoverLaunchableApps() }) { Text("Discover available apps") }
                         Text("Launchable apps: ${apps.size}", color = Color.White)
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
