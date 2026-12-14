@@ -5,8 +5,8 @@ import { createSessionToken } from "@/lib/session";
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
-  const expected = (process.env.PULSE_ACCESS_PASSWORD || process.env.TETHER_ACCESS_PASSWORD);
-  const secret = (process.env.PULSE_SESSION_SECRET || process.env.TETHER_SESSION_SECRET);
+  const expected = process.env.PULSE_ACCESS_PASSWORD;
+  const secret = process.env.PULSE_SESSION_SECRET;
   if (!expected || !secret) return NextResponse.json({ error: "Private access has not been configured." }, { status: 503 });
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Send a valid request." }, { status: 400 }); }
