@@ -3,7 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as SecureStore from "expo-secure-store";
 
-const API_URL = process.env.EXPO_PUBLIC_TETHER_API_URL || "https://pulse-web-production.up.railway.app";
+const API_URL = process.env.EXPO_PUBLIC_PULSE_API_URL || "https://tether-web-production.up.railway.app";
 type Message = { role: "user" | "assistant"; content: string };
 
 export default function Home() {
