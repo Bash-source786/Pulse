@@ -1,143 +1,29 @@
 "use client";
+import { FormEvent,useCallback,useEffect,useState } from "react";
 
-import { FormEvent, useEffect, useState } from "react";
+type Action={id:string;operation:string;package_name?:string;packageName?:string;parameters:Record<string,unknown>;risk:string;reason:string;status:string};
+type Task={id:string;instruction:string;summary:string;status:string;created_at:string;actions:Action[]};
+type Memory={id:string;category:string;content:string;created_at:string};
+const examples=["Open WhatsApp and inspect the visible conversation list.","Find the next available 30-minute slot in my calendar.","Search my installed apps for a tool I can use to organise my files."];
 
-type Activity = {
-  id: string;
-  task: string;
-  status: "completed" | "not_configured" | "failed";
-  message: string;
-  createdAt: string;
-};
-
-const STORAGE_KEY = "pulse.activity.v1";
-const EXAMPLES = [
-  "Research a topic and give me a concise briefing with sources.",
-  "Compare three options and recommend the strongest choice.",
-  "Turn these notes into a clear, organised action plan.",
-];
-
-export default function Home() {
-  const [task, setTask] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [result, setResult] = useState("");
-  const [activities, setActivities] = useState<Activity[]>([]);
-  const [agentReady, setGatewayReady] = useState<boolean | null>(null);
-  const [historyLoaded, setHistoryLoaded] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed: unknown = JSON.parse(saved);
-        if (Array.isArray(parsed)) setActivities(parsed.slice(0, 50) as Activity[]);
-      }
-    } catch {
-      window.localStorage.removeItem(STORAGE_KEY);
-    }
-    setHistoryLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!historyLoaded) return;
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(activities.slice(0, 50)));
-    } catch {
-      setNotice("Your browser could not save activity history. Your current session still works.");
-    }
-  }, [activities, historyLoaded]);
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/agent", { cache: "no-store" })
-      .then(async response => {
-        const data = await response.json();
-        if (active) setGatewayReady(response.ok && data.configured === true);
-      })
-      .catch(() => { if (active) setGatewayReady(false); });
-    return () => { active = false; };
-  }, []);
-
-  async function submitTask(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const clean = task.trim();
-    if (!clean || busy) return;
-    setBusy(true);
-    setNotice("Sending task to your agent…");
-    setResult("");
-    try {
-      const response = await fetch("/api/agent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ task: clean }),
-      });
-      const data: { status?: Activity["status"]; message?: string; error?: string } = await response.json();
-      const status = data.status ?? "failed";
-      const message = data.message || data.error || "The task could not be completed.";
-      const entry: Activity = {
-        id: crypto.randomUUID(),
-        task: clean,
-        status,
-        message,
-        createdAt: new Date().toISOString(),
-      };
-      setActivities(current => [entry, ...current].slice(0, 50));
-      setTask("");
-      setResult(message);
-      setNotice(status === "completed"
-        ? "The Pulse agent returned a response."
-        : status === "not_configured"
-          ? "The workspace is online, but Pulse's AI provider is not configured. Nothing was executed."
-          : "The agent did not complete this task.");
-    } catch {
-      setNotice("Pulse could not reach its task endpoint. Nothing has been marked as completed.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function signOut() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    window.location.assign("/login");
-  }
-
-  function clearHistory() {
-    setActivities([]);
-    setResult("");
-    setNotice("Local activity history cleared.");
-  }
-
-  return <main className="shell">
-    <aside className="sidebar">
-      <a className="brand" href="#top"><span className="brand-mark">T</span><span>Pulse</span></a>
-      <div className="side-label">WORKSPACE</div>
-      <a className="nav-item active" href="#home"><span>⌂</span> Overview</a>
-      <a className="nav-item" href="#activity"><span>◷</span> Activity</a>
-      <div className="sidebar-bottom">
-        <span className={agentReady ? "status-dot ready" : "status-dot"} />
-        {agentReady ? "Pulse AI engine connected" : "Pulse AI engine not configured"}
-        <br /><small>{agentReady ? "Ready to receive tasks" : "Workspace is online; add a model provider key to enable responses"}</small>
-      </div>
-    </aside>
-    <section className="main" id="top">
-      <header className="topbar"><span className="eyebrow">PERSONAL OPERATOR</span><div className="profile"><span className="avatar">T</span><span>Private workspace</span><button type="button" className="clear-button" onClick={signOut}>Sign out</button></div></header>
-      <div className="content" id="home">
-        <div className="intro"><div className="eyebrow">YOUR SPACE</div><h1>Make it happen.</h1><p>Give Pulse a task. It will send it to your Pulse agent and show you exactly what happened.</p></div>
-        <form className="composer" onSubmit={submitTask}>
-          <label htmlFor="task">What would you like done?</label>
-          <textarea id="task" value={task} onChange={e => setTask(e.target.value)} placeholder="Describe the outcome you want. Be as specific as you like…" rows={4} maxLength={4000} />
-          <div className="composer-footer"><span>{task.length.toLocaleString()} / 4,000 characters</span><button type="submit" disabled={busy || !task.trim()}>{busy ? "Working…" : "Run task"} <span>↗</span></button></div>
-        </form>
-        <div className="quick-prompts"><span className="eyebrow">TRY A TASK</span>{EXAMPLES.map(example => <button type="button" className="prompt-chip" key={example} onClick={() => setTask(example)}>{example}</button>)}</div>
-        {notice && <div className="notice" role="status">{notice}</div>}
-        {result && <article className="result-card"><div className="eyebrow">LATEST AGENT RESPONSE</div><div className="result-copy">{result}</div></article>}
-        <section className="activity" id="activity">
-          <div className="section-heading"><div><div className="eyebrow">WORK LOG</div><h2>Recent activity</h2></div><div className="activity-actions"><span className="count">{activities.length} saved here</span>{activities.length > 0 && <button type="button" className="clear-button" onClick={clearHistory}>Clear</button>}</div></div>
-          {activities.length === 0 ? <div className="empty"><div className="empty-icon">⌁</div><strong>Nothing here yet</strong><p>Tasks and agent responses will be saved on this device.</p></div> : <div className="activity-list">{activities.map(item => <article className="activity-row" key={item.id}><div className="activity-icon">↗</div><div className="activity-copy"><strong>{item.task}</strong><small>{new Date(item.createdAt).toLocaleString()} · {item.message}</small></div><span className={item.status === "completed" ? "status-pill success" : "status-pill"}>{item.status === "not_configured" ? "Not connected" : item.status}</span></article>)}</div>}
-        </section>
-        <footer>Activity history is stored locally in this browser. Pulse never labels a task completed unless the Pulse agent returns a successful response. Keep consequential actions behind explicit approval in the agent's tool configuration.</footer>
-      </div>
-    </section>
-  </main>;
+export default function Home(){
+ const [instruction,setInstruction]=useState("");const [tasks,setTasks]=useState<Task[]>([]);const [memories,setMemories]=useState<Memory[]>([]);
+ const [newMemory,setNewMemory]=useState("");const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");const [selected,setSelected]=useState<Record<string,string[]>>({});
+ const refresh=useCallback(async()=>{try{const [t,m]=await Promise.all([fetch("/api/tasks",{cache:"no-store"}),fetch("/api/memory",{cache:"no-store"})]);if(t.ok){const d=await t.json();setTasks(d.tasks??[]);}if(m.ok){const d=await m.json();setMemories(d.memories??[]);}}catch{setNotice("Pulse could not refresh your workspace data.");}},[]);
+ useEffect(()=>{void refresh();},[refresh]);
+ async function planTask(e:FormEvent){e.preventDefault();if(!instruction.trim()||busy)return;setBusy(true);setNotice("Pulse is planning the task against your paired device capabilities.");try{const r=await fetch("/api/tasks",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({instruction:instruction.trim()})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Task planning failed.");setInstruction("");setNotice(d.actions?.length? "Plan created. Review each proposed action and approve only what you want Pulse to do.":(d.requiresUserInput||"No executable action was proposed. Check device capabilities or provide more detail."));await refresh();}catch(e){setNotice(e instanceof Error?e.message:"Task planning failed.");}finally{setBusy(false);}}
+ async function approve(task:Task){const ids=selected[task.id]??[];if(!ids.length)return;setBusy(true);try{const r=await fetch("/api/tasks/"+task.id+"/approve",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({actionIds:ids})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Approval failed.");setNotice("Approved actions are now available to the paired device. Pulse will report the native result.");setSelected(s=>({...s,[task.id]:[]}));await refresh();}catch(e){setNotice(e instanceof Error?e.message:"Approval failed.");}finally{setBusy(false);}}
+ async function addMemory(e:FormEvent){e.preventDefault();if(!newMemory.trim())return;try{const r=await fetch("/api/memory",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({content:newMemory.trim()})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Memory save failed.");setNewMemory("");setNotice("Memory saved to the Pulse workspace.");await refresh();}catch(e){setNotice(e instanceof Error?e.message:"Memory save failed.");}}
+ async function deleteMemory(id:string){if(!window.confirm("Delete this saved memory?"))return;const r=await fetch("/api/memory/"+id,{method:"DELETE"});if(r.ok){setNotice("Memory deleted.");await refresh();}}
+ async function signOut(){await fetch("/api/auth/logout",{method:"POST"});window.location.assign("/login");}
+ return <main className="shell"><aside className="sidebar"><a className="brand" href="#top"><span className="brand-mark">P</span><span>Pulse</span></a><div className="side-label">WORKSPACE</div><a className="nav-item active" href="#home">⌂　Operator</a><a className="nav-item" href="#activity">◷　Tasks</a><a className="nav-item" href="#memory">◇　Memory</a><div className="sidebar-bottom"><span className="status-dot ready"/> Pulse workspace<br/><small>Private operator console</small></div></aside>
+ <section className="main" id="top"><header className="topbar"><span className="eyebrow">PULSE INC. / PERSONAL OPERATOR</span><div className="profile"><span className="avatar">P</span><span>Private workspace</span><button className="clear-button" onClick={signOut}>Sign out</button></div></header>
+ <div className="content" id="home"><div className="intro"><div className="eyebrow">ONE AGENT. YOUR DIGITAL LIFE.</div><h1>What should I take care of?</h1><p>Pulse plans tasks using the capabilities reported by your paired devices. You review proposed actions before execution.</p></div>
+ <form className="composer" onSubmit={planTask}><label htmlFor="task">Give Pulse an instruction</label><textarea id="task" value={instruction} onChange={e=>setInstruction(e.target.value)} placeholder="Tell Pulse the outcome you want…" rows={4} maxLength={4000}/><div className="composer-footer"><span>{instruction.length}/4,000 characters</span><button type="submit" disabled={busy||!instruction.trim()}>{busy?"Planning…":"Plan task"} ↗</button></div></form>
+ <div className="quick-prompts"><span className="eyebrow">EXAMPLES</span>{examples.map(x=><button className="prompt-chip" type="button" key={x} onClick={()=>setInstruction(x)}>{x}</button>)}</div>
+ {notice&&<div className="notice" role="status">{notice}</div>}
+ <section className="activity" id="activity"><div className="section-heading"><div><div className="eyebrow">PERSISTENT TASK LOG</div><h2>Tasks and approvals</h2></div><span className="count">{tasks.length} tasks</span></div>
+ {tasks.length===0?<div className="empty"><strong>No tasks yet</strong><p>Planned workflows and their device results will appear here.</p></div>:<div className="activity-list">{tasks.map(task=><article className="task-card" key={task.id}><div className="task-heading"><strong>{task.instruction}</strong><span className="status-pill">{task.status.replaceAll("_"," ")}</span></div><p className="task-summary">{task.summary}</p>{task.actions?.map(action=><label className="action-row" key={action.id}><input type="checkbox" checked={(selected[task.id]??[]).includes(action.id)} disabled={action.status!=="proposed"} onChange={e=>setSelected(s=>({...s,[task.id]:e.target.checked?[...(s[task.id]??[]),action.id]:(s[task.id]??[]).filter(id=>id!==action.id)}))}/><span><b>{action.operation}</b><small>{action.reason} · {action.risk} · {action.status}</small><code>{JSON.stringify(action.parameters)}</code></span></label>)}{task.actions?.some(a=>a.status==="proposed")&&<button className="approve-button" disabled={busy||!(selected[task.id]?.length)} onClick={()=>approve(task)}>Approve selected actions</button>}<small className="task-date">{new Date(task.created_at).toLocaleString()}</small></article>)}</div>}</section>
+ <section className="activity" id="memory"><div className="section-heading"><div><div className="eyebrow">PERSONAL CONTEXT</div><h2>Pulse memory</h2></div><span className="count">Editable by you</span></div><p className="memory-intro">Save preferences and useful context. Do not store passwords, payment details or other secrets.</p><form className="memory-form" onSubmit={addMemory}><input value={newMemory} onChange={e=>setNewMemory(e.target.value)} maxLength={2000} placeholder="Add a preference or useful detail…"/><button disabled={!newMemory.trim()}>Save memory</button></form>{memories.map(m=><article className="memory-row" key={m.id}><div><span className="eyebrow">{m.category}</span><p>{m.content}</p></div><button className="clear-button" onClick={()=>deleteMemory(m.id)}>Delete</button></article>)}</section>
+ <footer>Pulse never executes model-generated code. Device actions must pass server validation, explicit approval and native capability checks. Completion is reported only after the paired device returns a result.</footer></div></section></main>;
 }
