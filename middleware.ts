@@ -13,23 +13,20 @@ export async function middleware(request: NextRequest) {
     if (isSetup) return NextResponse.next();
     return NextResponse.redirect(new URL("/setup", request.url));
   }
-
   if (isSetup) return NextResponse.redirect(new URL("/login", request.url));
   if (isLoginApi) return NextResponse.next();
 
-  const token = request.cookies.get("tether_session")?.value;
+  const bearer = request.headers.get("authorization")?.match(/^Bearer (.+)$/i)?.[1];
+  const token = request.cookies.get("tether_session")?.value || bearer;
   const valid = await isValidSession(token, secret);
 
-  if (isLogin) {
-    return valid ? NextResponse.redirect(new URL("/", request.url)) : NextResponse.next();
-  }
-
+  if (isLogin) return valid ? NextResponse.redirect(new URL("/", request.url)) : NextResponse.next();
+  if (!valid && path.startsWith("/api/")) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   if (!valid) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", path);
     return NextResponse.redirect(login);
   }
-
   return NextResponse.next();
 }
 

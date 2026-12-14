@@ -1,7 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";\nimport * as SecureStore from "expo-secure-store";\nimport { useEffect } from "react";
-
+import { SafeAreaView } from "react-native-safe-area-context";\nimport * as SecureStore from "expo-secure-store";\n
 const API_URL = process.env.EXPO_PUBLIC_TETHER_API_URL || "https://tether-web-production.up.railway.app";
 
 type Message = { role: "user" | "assistant"; content: string };
@@ -29,7 +28,7 @@ export default function Home() {
     const next = [...messages, { role: "user" as const, content: clean }];
     setMessages(next); setTask(""); setBusy(true); setError("");
     try {
-      const response = await fetch(`${API_URL}/api/agent`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: clean, history: messages }), headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionToken}` } });
+      const response = await fetch(`${API_URL}/api/agent`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionToken}` }, body: JSON.stringify({ task: clean, history: messages }) });
       const data = await response.json();
       if (data.message) setMessages(current => [...current, { role: "assistant", content: data.message }]);
       else setError(data.error || "Tether could not complete that request.");

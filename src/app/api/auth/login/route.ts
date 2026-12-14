@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
   if (!matches) return NextResponse.json({ error: "That password is not correct." }, { status: 401 });
 
   const token = await createSessionToken(secret);
-  const response = NextResponse.json({ ok: true, token });
+  const response = NextResponse.json({ ok: true });
   response.cookies.set("tether_session", token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
