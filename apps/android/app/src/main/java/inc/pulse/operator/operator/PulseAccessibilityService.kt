@@ -27,7 +27,7 @@ class PulseAccessibilityService : AccessibilityService() {
             .put("editable", node.isEditable).put("enabled", node.isEnabled).put("className", node.className?.toString() ?: ""))
         for (i in 0 until node.childCount) { val child = node.getChild(i) ?: continue; walk(child, out, depth + 1); child.recycle() }
     }
-    fun execute(operation: String, packageName: String?, parameters: JSONObject): JSONObject = try {
+    fun execute(operation: String, packageName: String?, parameters: JSONObject): JSONObject { return try {
         when (operation) {
             "app.open" -> {
                 val pkg = packageName ?: parameters.optString("packageName")
@@ -59,7 +59,7 @@ class PulseAccessibilityService : AccessibilityService() {
             }
             else -> JSONObject().put("ok", false).put("error", "Operation not implemented on Android.")
         }
-    } catch (e: Exception) { JSONObject().put("ok", false).put("error", e.message ?: "Native action failed.") }
+    } catch (e: Exception) { JSONObject().put("ok", false).put("error", e.message ?: "Native action failed.") } }
     private fun findScrollable(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         if (node.isScrollable && node.isEnabled) return AccessibilityNodeInfo.obtain(node)
         for (i in 0 until node.childCount) { val child=node.getChild(i)?:continue; val found=findScrollable(child); child.recycle(); if(found!=null)return found }; return null
