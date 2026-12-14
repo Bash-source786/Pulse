@@ -3,8 +3,8 @@ import { isValidSession } from "./src/lib/session";
 
 export async function middleware(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  const secret = (process.env.PULSE_SESSION_SECRET || process.env.TETHER_SESSION_SECRET);
-  const passwordConfigured = Boolean((process.env.PULSE_ACCESS_PASSWORD || process.env.TETHER_ACCESS_PASSWORD));
+  const secret = process.env.PULSE_SESSION_SECRET;
+  const passwordConfigured = Boolean(process.env.PULSE_ACCESS_PASSWORD);
   const isSetup = path === "/setup";
   const isLogin = path === "/login";
   const isLoginApi = path === "/api/auth/login";
