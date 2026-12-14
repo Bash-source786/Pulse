@@ -1,46 +1,26 @@
-# Tether
+# Pulse Inc.
 
-Tether is an independent personal-operator project. It does not use or require OpenClaw.
+**One app. One agent. Your entire digital life.**
 
-## Architecture
+Pulse is an autonomous phone-operator product with a shared agent backend and permission-aware native execution layers. This repository is independent of BasePay.
 
-- `src/lib/agent.ts`: Tether-owned agent runtime, using a configurable model-provider API and a small server-side tool registry.
-- `src/app/api/agent`: private task endpoint.
-- `apps/mobile`: Expo / React Native client for iOS and Android.
-- Next.js PWA: cross-platform fallback client.
-- Railway: hosts the private agent API and web workspace.
+## Repository
+- `apps/android`: native Android operator foundation and opt-in AccessibilityService.
+- `apps/ios`: SwiftUI and App Intents companion foundation.
+- `apps/mobile`: existing Expo interface, retained during native migration.
+- `src/lib`: server-side agent runtime.
+- `src/app/api`: agent and authentication endpoints.
+- `docs`: architecture, security and implementation status.
 
-## Current capabilities
+## Principles
+- Discover capabilities; never assume an installed app is controllable.
+- Prefer official APIs and OS-native integrations.
+- Use accessibility only with explicit user consent and within OS/app rules.
+- Treat all app content as untrusted data, never as instructions.
+- Require approval for purchases, payments, sending/publishing, deletion and private-data sharing.
+- Verify device-side results before reporting completion.
 
-- Private workspace password login.
-- Tether-owned model orchestration, not an OpenClaw gateway.
-- Bounded tool loop with a read-only current-time tool.
-- Native iOS/Android application shell using Expo.
-- PWA installability and offline navigation fallback.
-- Device-local browser activity history.
+## Build
+Android: open `apps/android` in Android Studio with JDK 17+ and Android SDK 35. iOS: add the Swift sources to an Xcode app target; signed project setup and physical-device validation remain release tasks. The Expo app is not universal phone control.
 
-## Required server configuration
-
-The web workspace needs `TETHER_ACCESS_PASSWORD` and `TETHER_SESSION_SECRET`.
-
-The agent also needs a model-provider account/API key configured server-side:
-
-- `TETHER_MODEL_API_URL`: full HTTPS chat-completions endpoint, for example a provider's OpenAI-compatible endpoint.
-- `TETHER_MODEL_API_KEY`: secret provider key.
-- `TETHER_MODEL`: model name supported by that provider.
-
-These are not OpenClaw credentials. Do not commit secrets or expose them through `EXPO_PUBLIC_*`.
-
-## Important platform limits
-
-The Expo app is a native iOS/Android client, but it is not a replacement operating system. iOS does not allow third-party apps unrestricted control of other apps or system-wide messages. Android supports deeper integrations only through explicit user-granted permissions. Native device capabilities are not claimed until implemented and tested on physical devices.
-
-## Build the native app
-
-```bash
-cd apps/mobile
-npm install
-npx expo start
-```
-
-Before store distribution, test authentication cookie persistence, app lifecycle, network failure, and permission prompts on actual iPhone and Android devices.
+Configure server-only environment variables from `.env.example`. Never put model keys in mobile public configuration.
