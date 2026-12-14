@@ -3,11 +3,11 @@ import "./globals.css";
 import PwaRegister from "./pwa-register";
 
 export const metadata: Metadata = {
-  title: "Tether | Your personal operator",
+  title: "Pulse | Your personal operator",
   description: "A private AI operator that works across your digital life.",
   manifest: "/manifest.webmanifest",
-  applicationName: "Tether",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Tether" },
+  applicationName: "Pulse",
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Pulse" },
   formatDetection: { telephone: false },
   icons: { icon: "/icon.svg", shortcut: "/icon.svg" },
 };
