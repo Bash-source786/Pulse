@@ -9,7 +9,7 @@ async function sign(payload: string, secret: string): Promise<string> {
 
 export async function createSessionToken(secret: string): Promise<string> {
   const expires = Math.floor(Date.now() / 1000) + SESSION_SECONDS;
-  return `${expires}.${await sign(`tether-session-v1.${expires}`, secret)}`;
+  return `${expires}.${await sign(`pulse-session-v1.${expires}`, secret)}`;
 }
 
 export async function isValidSession(token: string | undefined, secret: string | undefined): Promise<boolean> {
@@ -18,7 +18,7 @@ export async function isValidSession(token: string | undefined, secret: string |
   if (!expiresRaw || !signature || extra !== undefined || !/^\d+$/.test(expiresRaw)) return false;
   const expires = Number(expiresRaw);
   if (!Number.isSafeInteger(expires) || expires <= Math.floor(Date.now() / 1000)) return false;
-  const expected = await sign(`tether-session-v1.${expires}`, secret);
+  const expected = await sign(`pulse-session-v1.${expires}`, secret);
   if (signature.length !== expected.length) return false;
   let mismatch = 0;
   for (let i = 0; i < signature.length; i++) mismatch |= signature.charCodeAt(i) ^ expected.charCodeAt(i);
