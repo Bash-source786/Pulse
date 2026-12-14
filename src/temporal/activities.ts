@@ -1,4 +1,4 @@
-import { getPool } from "@/lib/db";
+import { getPool } from "../lib/db";
 export async function getTaskSnapshot(taskId:string){
  const r=await getPool().query("select status,summary,result from pulse_private.tasks where id=$1",[taskId]);
  if(!r.rowCount)throw new Error("Pulse task not found.");
