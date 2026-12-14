@@ -1,60 +1,46 @@
 # Tether
 
-Tether is a private, mobile-first personal-operator workspace designed to become a cross-platform intelligence layer for phones.
+Tether is an independent personal-operator project. It does not use or require OpenClaw.
 
-## What works now
+## Architecture
 
-- Responsive web app that can be installed from a compatible mobile browser (PWA).
-- Private password gate backed by a signed, HTTP-only session cookie.
-- Server-side OpenClaw Gateway adapter using the documented OpenAI-compatible Chat Completions endpoint.
-- Gateway readiness indicator and honest task states: completed, failed, or not configured.
-- Local activity history on the current browser/device.
-- Offline navigation fallback for the installed web shell.
-- GitHub Actions type-check and production-build workflow.
+- `src/lib/agent.ts`: Tether-owned agent runtime, using a configurable model-provider API and a small server-side tool registry.
+- `src/app/api/agent`: private task endpoint.
+- `apps/mobile`: Expo / React Native client for iOS and Android.
+- Next.js PWA: cross-platform fallback client.
+- Railway: hosts the private agent API and web workspace.
 
-## What is not connected yet
+## Current capabilities
 
-The Railway web service is deployed, but the OpenClaw Gateway URL and token are not configured. Until those server-side values are installed, Tether will not execute tasks. A model-provider credential and a separately deployed, persistent OpenClaw Gateway are also required. No provider key or gateway token is committed to this repository.
+- Private workspace password login.
+- Tether-owned model orchestration, not an OpenClaw gateway.
+- Bounded tool loop with a read-only current-time tool.
+- Native iOS/Android application shell using Expo.
+- PWA installability and offline navigation fallback.
+- Device-local browser activity history.
 
-The app's current activity history is local to one browser. It is not yet synchronised between devices. A native Android companion, native iOS companion, durable task queue, server-side memory, and audited approval workflow remain future work.
+## Required server configuration
 
-## Deploy
+The web workspace needs `TETHER_ACCESS_PASSWORD` and `TETHER_SESSION_SECRET`.
 
-The production web service is hosted on Railway and connected to this repository's `main` branch.
+The agent also needs a model-provider account/API key configured server-side:
 
-Required Railway variables:
+- `TETHER_MODEL_API_URL`: full HTTPS chat-completions endpoint, for example a provider's OpenAI-compatible endpoint.
+- `TETHER_MODEL_API_KEY`: secret provider key.
+- `TETHER_MODEL`: model name supported by that provider.
 
-- `TETHER_ACCESS_PASSWORD`
-- `TETHER_SESSION_SECRET`
+These are not OpenClaw credentials. Do not commit secrets or expose them through `EXPO_PUBLIC_*`.
 
-Optional agent connection variables (all server-side):
+## Important platform limits
 
-- `OPENCLAW_GATEWAY_URL`
-- `OPENCLAW_GATEWAY_TOKEN`
-- `OPENCLAW_MODEL` (defaults to `openclaw/default`)
+The Expo app is a native iOS/Android client, but it is not a replacement operating system. iOS does not allow third-party apps unrestricted control of other apps or system-wide messages. Android supports deeper integrations only through explicit user-granted permissions. Native device capabilities are not claimed until implemented and tested on physical devices.
 
-Keep all credentials out of source control and never use `NEXT_PUBLIC_*` for secrets.
+## Build the native app
 
-## Local development
+```bash
+cd apps/mobile
+npm install
+npx expo start
+```
 
-Requirements: Node.js 20.9 or newer and npm.
-
-1. Run `npm install`.
-2. Copy `.env.example` to `.env.local`.
-3. Set the private access password and session secret.
-4. Run `npm run dev`.
-5. Open http://localhost:3000.
-
-Run `npm run typecheck` and `npm run build` before submitting changes.
-
-## Platform boundaries
-
-The PWA works across modern iOS and Android browsers, but browser apps cannot replace the operating system or freely control other apps. iOS and Android native companions need separate platform-specific implementations and explicit permissions. A true Blue-like OS layer requires a supported Android device and an AOSP-based system build.
-
-## Safety and trust
-
-- Never claim a task ran or completed unless the gateway confirms a successful response.
-- Keep provider and gateway credentials server-side.
-- Configure consequential tool actions to require explicit approval.
-- Validate tool inputs server-side and treat pages, files, and tool outputs as untrusted data.
-- Use separate Gateway instances for separate trust boundaries.
+Before store distribution, test authentication cookie persistence, app lifecycle, network failure, and permission prompts on actual iPhone and Android devices.
