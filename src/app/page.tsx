@@ -10,7 +10,7 @@ type Activity = {
   createdAt: string;
 };
 
-const STORAGE_KEY = "tether.activity.v1";
+const STORAGE_KEY = "pulse.activity.v1";
 const EXAMPLES = [
   "Research a topic and give me a concise briefing with sources.",
   "Compare three options and recommend the strongest choice.",
@@ -86,12 +86,12 @@ export default function Home() {
       setTask("");
       setResult(message);
       setNotice(status === "completed"
-        ? "The Tether agent returned a response."
+        ? "The Pulse agent returned a response."
         : status === "not_configured"
-          ? "The workspace is online, but Tether's AI provider is not configured. Nothing was executed."
+          ? "The workspace is online, but Pulse's AI provider is not configured. Nothing was executed."
           : "The agent did not complete this task.");
     } catch {
-      setNotice("Tether could not reach its task endpoint. Nothing has been marked as completed.");
+      setNotice("Pulse could not reach its task endpoint. Nothing has been marked as completed.");
     } finally {
       setBusy(false);
     }
@@ -110,20 +110,20 @@ export default function Home() {
 
   return <main className="shell">
     <aside className="sidebar">
-      <a className="brand" href="#top"><span className="brand-mark">T</span><span>Tether</span></a>
+      <a className="brand" href="#top"><span className="brand-mark">T</span><span>Pulse</span></a>
       <div className="side-label">WORKSPACE</div>
       <a className="nav-item active" href="#home"><span>⌂</span> Overview</a>
       <a className="nav-item" href="#activity"><span>◷</span> Activity</a>
       <div className="sidebar-bottom">
         <span className={agentReady ? "status-dot ready" : "status-dot"} />
-        {agentReady ? "Tether AI engine connected" : "Tether AI engine not configured"}
+        {agentReady ? "Pulse AI engine connected" : "Pulse AI engine not configured"}
         <br /><small>{agentReady ? "Ready to receive tasks" : "Workspace is online; add a model provider key to enable responses"}</small>
       </div>
     </aside>
     <section className="main" id="top">
       <header className="topbar"><span className="eyebrow">PERSONAL OPERATOR</span><div className="profile"><span className="avatar">T</span><span>Private workspace</span><button type="button" className="clear-button" onClick={signOut}>Sign out</button></div></header>
       <div className="content" id="home">
-        <div className="intro"><div className="eyebrow">YOUR SPACE</div><h1>Make it happen.</h1><p>Give Tether a task. It will send it to your Tether agent and show you exactly what happened.</p></div>
+        <div className="intro"><div className="eyebrow">YOUR SPACE</div><h1>Make it happen.</h1><p>Give Pulse a task. It will send it to your Pulse agent and show you exactly what happened.</p></div>
         <form className="composer" onSubmit={submitTask}>
           <label htmlFor="task">What would you like done?</label>
           <textarea id="task" value={task} onChange={e => setTask(e.target.value)} placeholder="Describe the outcome you want. Be as specific as you like…" rows={4} maxLength={4000} />
@@ -136,7 +136,7 @@ export default function Home() {
           <div className="section-heading"><div><div className="eyebrow">WORK LOG</div><h2>Recent activity</h2></div><div className="activity-actions"><span className="count">{activities.length} saved here</span>{activities.length > 0 && <button type="button" className="clear-button" onClick={clearHistory}>Clear</button>}</div></div>
           {activities.length === 0 ? <div className="empty"><div className="empty-icon">⌁</div><strong>Nothing here yet</strong><p>Tasks and agent responses will be saved on this device.</p></div> : <div className="activity-list">{activities.map(item => <article className="activity-row" key={item.id}><div className="activity-icon">↗</div><div className="activity-copy"><strong>{item.task}</strong><small>{new Date(item.createdAt).toLocaleString()} · {item.message}</small></div><span className={item.status === "completed" ? "status-pill success" : "status-pill"}>{item.status === "not_configured" ? "Not connected" : item.status}</span></article>)}</div>}
         </section>
-        <footer>Activity history is stored locally in this browser. Tether never labels a task completed unless the Tether agent returns a successful response. Keep consequential actions behind explicit approval in the agent's tool configuration.</footer>
+        <footer>Activity history is stored locally in this browser. Pulse never labels a task completed unless the Pulse agent returns a successful response. Keep consequential actions behind explicit approval in the agent's tool configuration.</footer>
       </div>
     </section>
   </main>;
