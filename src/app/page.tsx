@@ -97,7 +97,7 @@ export default function Home() {
     }
   }
 
-  function clearHistory() {
+  async function signOut() {\n    await fetch("/api/auth/logout", { method: "POST" });\n    window.location.assign("/login");\n  }\n\n  function clearHistory() {
     setActivities([]);
     setResult("");
     setNotice("Local activity history cleared.");
@@ -116,7 +116,7 @@ export default function Home() {
       </div>
     </aside>
     <section className="main" id="top">
-      <header className="topbar"><span className="eyebrow">PERSONAL OPERATOR</span><div className="profile"><span className="avatar">T</span><span>Private workspace</span></div></header>
+      <header className="topbar"><span className="eyebrow">PERSONAL OPERATOR</span><div className="profile"><span className="avatar">T</span><span>Private workspace</span><button type="button" className="clear-button" onClick={signOut}>Sign out</button></div></header>
       <div className="content" id="home">
         <div className="intro"><div className="eyebrow">YOUR SPACE</div><h1>Make it happen.</h1><p>Give Tether a task. It will send it to your connected agent and show you exactly what happened.</p></div>
         <form className="composer" onSubmit={submitTask}>
