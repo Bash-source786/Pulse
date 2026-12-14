@@ -30,12 +30,12 @@ class MainActivity : ComponentActivity() {
                         Text("Your phone, with an operator.", color = Color.White, style = MaterialTheme.typography.headlineMedium)
                         Text("Delegate a task. Pulse reports device actions only after a native capability verifies them.", color = Color.LightGray)
                         OutlinedTextField(instruction, { instruction = it }, Modifier.fillMaxWidth(), label = { Text("What should I take care of?") }, minLines = 2)
-                        Button(onClick = { /* Agent transport is intentionally not faked. */ }, enabled = instruction.isNotBlank()) { Text("Prepare task") }
+                        Text("Task execution will appear here when the secure device-to-agent channel is connected.", color = Color.Gray, style = MaterialTheme.typography.bodySmall)
                         OutlinedButton(onClick = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) { Text("Review screen interaction permission") }
                         Button(onClick = { apps = discovery.discoverLaunchableApps() }) { Text("Discover available apps") }
                         Text("Launchable apps: ${apps.size}", color = Color.White)
                         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(apps, key = { it.packageName }) { app -> Column { Text(app.label, color = Color.White); Text(app.packageName, color = Color.Gray, style = MaterialTheme.typography.bodySmall) } }
+                            items(apps, key = { it.packageName }) { app -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Column(Modifier.weight(1f)) { Text(app.label, color = Color.White); Text(app.packageName, color = Color.Gray, style = MaterialTheme.typography.bodySmall) }; TextButton(onClick = { discovery.launch(app.packageName) }) { Text("Open") } } }
                         }
                     }
                 }
