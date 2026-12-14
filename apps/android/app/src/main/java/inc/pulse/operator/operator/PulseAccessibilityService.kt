@@ -32,30 +32,34 @@ class PulseAccessibilityService : AccessibilityService() {
             "app.open" -> {
                 val pkg = packageName ?: parameters.optString("packageName")
                 val launch = packageManager.getLaunchIntentForPackage(pkg) ?: return JSONObject().put("ok", false).put("error", "App cannot be launched or is not visible.")
-                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(launch)
-                JSONObject().put("ok", true).put("verification", "launch_intent_dispatched").put("packageName", pkg)
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(launch); Thread.sleep(900)
+                val verified = rootInActiveWindow?.packageName?.toString() == pkg
+                JSONObject().put("ok", verified).put("verified", verified).put("packageName", pkg).put("verification", if (verified) "foreground_package_matches" else "launch_not_verified")
             }
-            "screen.inspect" -> JSONObject().put("ok", true).put("nodes", currentScreenSnapshot())
-            "ui.back" -> JSONObject().put("ok", performGlobalAction(GLOBAL_ACTION_BACK))
+            "screen.inspect" -> JSONObject().put("ok", true).put("verified", true).put("nodes", currentScreenSnapshot())
+            "ui.back" -> { val before = currentScreenSnapshot().toString(); val ok = performGlobalAction(GLOBAL_ACTION_BACK); Thread.sleep(500); val after = currentScreenSnapshot().toString(); val verified = ok && before != after; JSONObject().put("ok", verified).put("verified", verified) }
             "ui.scroll" -> {
-                val root = rootInActiveWindow ?: return JSONObject().put("ok", false).put("error", "No active window.")
-                val node = findScrollable(root); val ok = node?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) ?: false; node?.recycle()
-                JSONObject().put("ok", ok)
+                val before = currentScreenSnapshot().toString(); val root = rootInActiveWindow ?: return JSONObject().put("ok", false).put("error", "No active window.")
+                val node = findScrollable(root); val ok = node?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) ?: false; node?.recycle(); Thread.sleep(500)
+                val verified = ok && before != currentScreenSnapshot().toString(); JSONObject().put("ok", verified).put("verified", verified)
             }
             "ui.click_text" -> {
                 val target = parameters.optString("text").trim()
                 if (target.isEmpty()) return JSONObject().put("ok", false).put("error", "Exact text selector required.")
-                val root = rootInActiveWindow ?: return JSONObject().put("ok", false).put("error", "No active window.")
-                val node = findText(root, target); val ok = node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) ?: false; node?.recycle()
-                JSONObject().put("ok", ok).put("matched", if (ok) target else JSONObject.NULL)
+                val before = currentScreenSnapshot().toString(); val root = rootInActiveWindow ?: return JSONObject().put("ok", false).put("error", "No active window.")
+                val node = findText(root, target); val clicked = node?.performAction(AccessibilityNodeInfo.ACTION_CLICK) ?: false; node?.recycle(); Thread.sleep(500)
+                val after = currentScreenSnapshot().toString(); val verified = clicked && before != after
+                JSONObject().put("ok", verified).put("verified", verified).put("matched", if (verified) target else JSONObject.NULL)
             }
             "ui.set_text" -> {
                 val selector = parameters.optString("fieldText").trim(); val value = parameters.optString("value")
                 if (selector.isEmpty() || value.length > 2000) return JSONObject().put("ok", false).put("error", "Field selector and bounded value required.")
                 val root = rootInActiveWindow ?: return JSONObject().put("ok", false).put("error", "No active window.")
                 val node = findEditable(root, selector); val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, value) }
-                val ok = node?.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args) ?: false; node?.recycle()
-                JSONObject().put("ok", ok).put("field", selector)
+                val changed = node?.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args) ?: false; node?.recycle(); Thread.sleep(250)
+                val verifyRoot = rootInActiveWindow; val verifyNode = if (verifyRoot != null) findEditable(verifyRoot, selector) else null
+                val verified = changed && verifyNode?.text?.toString() == value; verifyNode?.recycle()
+                JSONObject().put("ok", verified).put("verified", verified).put("field", selector)
             }
             else -> JSONObject().put("ok", false).put("error", "Operation not implemented on Android.")
         }
