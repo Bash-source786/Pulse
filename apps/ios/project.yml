@@ -11,7 +11,7 @@ settings:
     TARGETED_DEVICE_FAMILY: "1,2"
     GENERATE_INFOPLIST_FILE: YES
     INFOPLIST_KEY_CFBundleDisplayName: Pulse
-    INFOPLIST_KEY_NS microphoneUsageDescription: Pulse uses the microphone only when you start a voice session.
+    INFOPLIST_KEY_NSMicrophoneUsageDescription: Pulse uses the microphone only when you start a voice session.
 targets:
   Pulse:
     type: application
