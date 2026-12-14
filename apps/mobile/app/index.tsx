@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView } from "react-native-safe-area-context";\nimport * as SecureStore from "expo-secure-store";\nimport { useEffect } from "react";
 
 const API_URL = process.env.EXPO_PUBLIC_TETHER_API_URL || "https://tether-web-production.up.railway.app";
 
@@ -8,7 +8,7 @@ type Message = { role: "user" | "assistant"; content: string };
 
 export default function Home() {
   const [password, setPassword] = useState("");
-  const [authenticated, setAuthenticated] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);\n  const [sessionToken, setSessionToken] = useState("");\n  useEffect(() => { SecureStore.getItemAsync("tether.session").then(token => { if (token) { setSessionToken(token); setAuthenticated(true); } }); }, []);
   const [task, setTask] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -19,7 +19,7 @@ export default function Home() {
     try {
       const response = await fetch(`${API_URL}/api/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }), credentials: "include" });
       if (!response.ok) throw new Error("Login was not accepted. Check the password and server connection.");
-      setAuthenticated(true); setPassword("");
+      const data = await response.json();\n      if (typeof data.token !== "string") throw new Error("The server did not return a mobile session.");\n      await SecureStore.setItemAsync("tether.session", data.token);\n      setSessionToken(data.token); setAuthenticated(true); setPassword("");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not sign in."); }
     finally { setBusy(false); }
   }
@@ -29,7 +29,7 @@ export default function Home() {
     const next = [...messages, { role: "user" as const, content: clean }];
     setMessages(next); setTask(""); setBusy(true); setError("");
     try {
-      const response = await fetch(`${API_URL}/api/agent`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: clean, history: messages }), credentials: "include" });
+      const response = await fetch(`${API_URL}/api/agent`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: clean, history: messages }), headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionToken}` } });
       const data = await response.json();
       if (data.message) setMessages(current => [...current, { role: "assistant", content: data.message }]);
       else setError(data.error || "Tether could not complete that request.");

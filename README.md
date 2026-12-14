@@ -23,9 +23,9 @@ Tether is an independent personal-operator project. It does not use or require O
 
 The web workspace needs `TETHER_ACCESS_PASSWORD` and `TETHER_SESSION_SECRET`.
 
-The agent also needs a model-provider account/API key configured server-side (any compatible provider):
+The agent also needs a model-provider account/API key configured server-side:
 
-- `TETHER_MODEL_API_URL`: full HTTPS chat-completions endpoint, the full chat-completions endpoint URL.
+- `TETHER_MODEL_API_URL`: full HTTPS chat-completions endpoint, for example a provider's OpenAI-compatible endpoint.
 - `TETHER_MODEL_API_KEY`: secret provider key.
 - `TETHER_MODEL`: model name supported by that provider.
 
