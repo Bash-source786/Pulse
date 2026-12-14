@@ -16,9 +16,9 @@ const TOOLS = [{
 }];
 
 function getModelConfig() {
-  const base = (process.env.PULSE_MODEL_API_URL || process.env.TETHER_MODEL_API_URL);
-  const key = (process.env.PULSE_MODEL_API_KEY || process.env.TETHER_MODEL_API_KEY);
-  const model = process.env.PULSE_MODEL || process.env.TETHER_MODEL || "gpt-4o-mini";
+  const base = process.env.PULSE_MODEL_API_URL;
+  const key = process.env.PULSE_MODEL_API_KEY;
+  const model = process.env.PULSE_MODEL || "gpt-4o-mini";
   return { base, key, model };
 }
 
