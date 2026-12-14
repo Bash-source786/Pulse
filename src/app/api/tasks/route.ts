@@ -1,0 +1,23 @@
+import { NextRequest,NextResponse } from "next/server";
+import { getPool } from "@/lib/db";
+import { createTaskPlan } from "@/lib/task-planner";
+import { actionFingerprint } from "@/lib/action-policy";
+export const runtime="nodejs";export const maxDuration=60;
+export async function GET(){
+ try{const result=await getPool().query("select t.id,t.instruction,t.summary,t.status,t.created_at,t.updated_at,t.result,coalesce(json_agg(json_build_object('id',a.id,'operation',a.operation,'packageName',a.package_name,'parameters',a.parameters,'risk',a.risk,'reason',a.reason,'status',a.status)) filter(where a.id is not null),'[]') as actions from pulse_private.tasks t left join pulse_private.actions a on a.task_id=t.id where t.owner_id='workspace' group by t.id order by t.created_at desc limit 50");
+ return NextResponse.json({tasks:result.rows},{headers:{"Cache-Control":"no-store"}});}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Task history unavailable."},{status:503});}
+}
+export async function POST(request:NextRequest){
+ let body:unknown;try{body=await request.json();}catch{return NextResponse.json({error:"Invalid JSON."},{status:400});}
+ const input=body as {instruction?:unknown;deviceCapabilities?:unknown};
+ if(typeof input.instruction!=="string"||!input.instruction.trim()||input.instruction.length>4000)return NextResponse.json({error:"Enter an instruction up to 4,000 characters."},{status:400});
+ try{const plan=await createTaskPlan(input.instruction.trim(),input.deviceCapabilities);const client=await getPool().connect();
+ try{await client.query("begin");const inserted=await client.query("insert into pulse_private.tasks(owner_id,instruction,summary,status) values('workspace',$1,$2,$3) returning id",[input.instruction.trim(),plan.summary,plan.actions.length?"awaiting_approval":"planning"]);
+ const taskId=inserted.rows[0].id as string;
+ for(let i=0;i<plan.actions.length;i++){const a=plan.actions[i];const fingerprint=actionFingerprint({taskId,deviceId:"unassigned",capabilityId:"planner",operation:a.operation,packageName:a.packageName,parameters:a.parameters,expiresAt:Date.now()+600000});
+ await client.query("insert into pulse_private.actions(task_id,sequence,operation,package_name,parameters,risk,reason,status,approval_fingerprint) values($1,$2,$3,$4,$5::jsonb,$6,$7,'proposed',$8)",[taskId,i,a.operation,a.packageName??null,JSON.stringify(a.parameters),a.risk,a.reason,fingerprint]);}
+ await client.query("insert into pulse_private.task_events(task_id,event_type,detail) values($1,'planned',$2::jsonb)",[taskId,JSON.stringify({actionCount:plan.actions.length,requiresUserInput:plan.requiresUserInput??null})]);await client.query("commit");
+ return NextResponse.json({taskId,summary:plan.summary,actions:plan.actions,requiresUserInput:plan.requiresUserInput,status:plan.actions.length?"awaiting_approval":"planning"},{status:201,headers:{"Cache-Control":"no-store"}});
+ }catch(e){await client.query("rollback");throw e;}finally{client.release();}}
+ catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Task planning failed."},{status:503});}
+}
