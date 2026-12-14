@@ -1,0 +1,1 @@
+<resources><string name="app_name">Pulse</string><string name="pulse_accessibility_description">Allows Pulse to inspect visible interface elements and perform user-requested navigation after you explicitly enable this service. Pulse does not bypass app security or authentication.</string></resources>
