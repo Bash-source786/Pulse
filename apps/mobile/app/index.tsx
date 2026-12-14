@@ -3,7 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as SecureStore from "expo-secure-store";
 
-const API_URL = process.env.EXPO_PUBLIC_PULSE_API_URL || "https://tether-web-production.up.railway.app";
+const API_URL = process.env.EXPO_PUBLIC_PULSE_API_URL || "http://localhost:3000";
 type Message = { role: "user" | "assistant"; content: string };
 
 export default function Home() {
@@ -76,11 +76,11 @@ export default function Home() {
       </View> : <>
         <ScrollView style={s.scroll} contentContainerStyle={s.messages}>
           {messages.length === 0 && <View style={s.welcome}>
-            <Text style={s.kicker}>TETHER INTELLIGENCE</Text><Text style={s.title}>What can I{"\n"}take care of?</Text>
+            <Text style={s.kicker}>PULSE INTELLIGENCE</Text><Text style={s.title}>What can I{"\n"}take care of?</Text>
             <Text style={s.muted}>Ask for help, research or a plan. Native phone capabilities will be added through platform permissions, not simulated.</Text>
           </View>}
           {messages.map((m, i) => <View key={i} style={[s.bubble, m.role === "user" ? s.userBubble : s.aiBubble]}>
-            <Text style={s.bubbleLabel}>{m.role === "user" ? "YOU" : "TETHER"}</Text><Text style={s.bubbleText}>{m.content}</Text>
+            <Text style={s.bubbleLabel}>{m.role === "user" ? "YOU" : "PULSE"}</Text><Text style={s.bubbleText}>{m.content}</Text>
           </View>)}
           {busy && <ActivityIndicator color="#c5f36b" style={{alignSelf:"flex-start",margin:12}}/>}
         </ScrollView>
