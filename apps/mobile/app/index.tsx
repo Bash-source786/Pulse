@@ -3,7 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as SecureStore from "expo-secure-store";
 
-const API_URL = process.env.EXPO_PUBLIC_TETHER_API_URL || "https://tether-web-production.up.railway.app";
+const API_URL = process.env.EXPO_PUBLIC_TETHER_API_URL || "https://pulse-web-production.up.railway.app";
 type Message = { role: "user" | "assistant"; content: string };
 
 export default function Home() {
@@ -16,7 +16,7 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
 
   useEffect(() => {
-    SecureStore.getItemAsync("tether.session").then(token => {
+    SecureStore.getItemAsync("pulse.session").then(token => {
       if (token) { setSessionToken(token); setAuthenticated(true); }
     });
   }, []);
@@ -31,7 +31,7 @@ export default function Home() {
       if (!response.ok) throw new Error("Login was not accepted. Check the password and server connection.");
       const data = await response.json();
       if (typeof data.token !== "string") throw new Error("The server did not return a mobile session.");
-      await SecureStore.setItemAsync("tether.session", data.token);
+      await SecureStore.setItemAsync("pulse.session", data.token);
       setSessionToken(data.token); setAuthenticated(true); setPassword("");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not sign in."); }
     finally { setBusy(false); }
@@ -50,13 +50,13 @@ export default function Home() {
       });
       const data = await response.json();
       if (data.message) setMessages(current => [...current, { role: "assistant", content: data.message }]);
-      else setError(data.error || "Tether could not complete that request.");
-    } catch { setError("Could not reach Tether. Check your connection."); }
+      else setError(data.error || "Pulse could not complete that request.");
+    } catch { setError("Could not reach Pulse. Check your connection."); }
     finally { setBusy(false); }
   }
 
   async function signOut() {
-    await SecureStore.deleteItemAsync("tether.session");
+    await SecureStore.deleteItemAsync("pulse.session");
     setSessionToken(""); setAuthenticated(false); setMessages([]);
   }
 
@@ -64,13 +64,13 @@ export default function Home() {
     <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View style={s.header}>
         <View style={s.logo}><Text style={s.logoText}>T</Text></View>
-        <View><Text style={s.brand}>Tether</Text><Text style={s.sub}>YOUR PERSONAL OPERATOR</Text></View>
+        <View><Text style={s.brand}>Pulse</Text><Text style={s.sub}>YOUR PERSONAL OPERATOR</Text></View>
         <View style={s.spacer}/>
         {authenticated ? <Pressable onPress={signOut}><Text style={s.liveText}>SIGN OUT</Text></Pressable> : <View style={s.live}><View style={s.dot}/><Text style={s.liveText}>PRIVATE</Text></View>}
       </View>
       {!authenticated ? <View style={s.login}>
         <Text style={s.kicker}>WELCOME BACK</Text><Text style={s.title}>Your phone,{"\n"}with an operator.</Text>
-        <Text style={s.muted}>Sign in to your private Tether workspace.</Text>
+        <Text style={s.muted}>Sign in to your private Pulse workspace.</Text>
         <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="Workspace password" placeholderTextColor="#66717d" style={s.input} onSubmitEditing={login}/>
         <Pressable onPress={login} disabled={busy || !password} style={s.button}>{busy ? <ActivityIndicator color="#10140b"/> : <Text style={s.buttonText}>Continue</Text>}</Pressable>
       </View> : <>
@@ -85,7 +85,7 @@ export default function Home() {
           {busy && <ActivityIndicator color="#c5f36b" style={{alignSelf:"flex-start",margin:12}}/>}
         </ScrollView>
         <View style={s.composer}>
-          <TextInput value={task} onChangeText={setTask} multiline placeholder="Tell Tether what you need…" placeholderTextColor="#66717d" style={s.task}/>
+          <TextInput value={task} onChangeText={setTask} multiline placeholder="Tell Pulse what you need…" placeholderTextColor="#66717d" style={s.task}/>
           <Pressable onPress={send} disabled={busy || !task.trim()} style={[s.send, (!task.trim() || busy) && s.disabled]}><Text style={s.sendText}>↑</Text></Pressable>
         </View>
       </>}
