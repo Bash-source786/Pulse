@@ -8,6 +8,8 @@ export async function middleware(request: NextRequest) {
   const isSetup = path === "/setup";
   const isLogin = path === "/login";
   const isLoginApi = path === "/api/auth/login";
+  const isDeviceQueueApi = path === "/api/devices/tasks";
+  if (isDeviceQueueApi) return NextResponse.next();
 
   if (!secret || !passwordConfigured) {
     if (isSetup) return NextResponse.next();
