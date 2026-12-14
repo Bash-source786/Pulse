@@ -3,7 +3,7 @@ revoke all on schema pulse_private from public, anon, authenticated;
 create table if not exists pulse_private.devices (
  id uuid primary key default gen_random_uuid(), owner_id text not null, name text not null check(char_length(name) between 1 and 120),
  platform text not null check(platform in ('android','ios')), token_hash text not null unique, created_at timestamptz not null default now(),
- last_seen_at timestamptz, revoked_at timestamptz
+ last_seen_at timestamptz, revoked_at timestamptz, capability_manifest jsonb not null default '{}'::jsonb
 );
 create table if not exists pulse_private.tasks (
  id uuid primary key default gen_random_uuid(), owner_id text not null, device_id uuid references pulse_private.devices(id) on delete set null,
