@@ -1,33 +1,60 @@
 # Tether
 
-A mobile-first personal-operator workspace. This repository starts with the web interface and a deliberately fail-closed server adapter boundary.
+Tether is a private, mobile-first personal-operator workspace designed to become a cross-platform intelligence layer for phones.
 
-## Requirements
+## What works now
 
-- Node.js 20.9 or newer
-- npm
+- Responsive web app that can be installed from a compatible mobile browser (PWA).
+- Private password gate backed by a signed, HTTP-only session cookie.
+- Server-side OpenClaw Gateway adapter using the documented OpenAI-compatible Chat Completions endpoint.
+- Gateway readiness indicator and honest task states: completed, failed, or not configured.
+- Local activity history on the current browser/device.
+- Offline navigation fallback for the installed web shell.
+- GitHub Actions type-check and production-build workflow.
 
-## Run locally
+## What is not connected yet
 
-1. Install dependencies: `npm install`
-2. Copy `.env.example` to `.env.local`
-3. Start the development server: `npm run dev`
-4. Open http://localhost:3000
+The Railway web service is deployed, but the OpenClaw Gateway URL and token are not configured. Until those server-side values are installed, Tether will not execute tasks. A model-provider credential and a separately deployed, persistent OpenClaw Gateway are also required. No provider key or gateway token is committed to this repository.
 
-The interface can be explored without gateway credentials. Task submission will explicitly report that execution is not configured.
+The app's current activity history is local to one browser. It is not yet synchronised between devices. A native Android companion, native iOS companion, durable task queue, server-side memory, and audited approval workflow remain future work.
 
-## Agent gateway
+## Deploy
 
-The OpenClaw Gateway adapter lives in `src/lib/agent.ts`. It intentionally does not guess gateway endpoints, authentication headers, or payload formats. Confirm the actual gateway version and documented API contract before implementing it. Keep credentials server-side; never expose them through `NEXT_PUBLIC_*` variables or commit them.
+The production web service is hosted on Railway and connected to this repository's `main` branch.
 
-## Safety and trust boundaries
+Required Railway variables:
 
-- Do not claim a task ran or completed unless the gateway/tool confirms it.
-- Require explicit user approval before consequential actions such as sending messages, publishing, purchases, account changes, or destructive data operations.
-- Validate tool inputs on the server and keep an auditable task/activity record.
-- Treat web pages, files, and tool outputs as untrusted data, not instructions.
-- A mobile web app cannot freely control every iOS app or run continuously in the background. Native companion capabilities require separate design and permissions.
+- `TETHER_ACCESS_PASSWORD`
+- `TETHER_SESSION_SECRET`
 
-## Current status
+Optional agent connection variables (all server-side):
 
-This is the initial scaffold, not a functioning autonomous agent. Persistent storage, authentication, gateway execution, tool integrations, approval workflows, and deployment still need implementation and testing.
+- `OPENCLAW_GATEWAY_URL`
+- `OPENCLAW_GATEWAY_TOKEN`
+- `OPENCLAW_MODEL` (defaults to `openclaw/default`)
+
+Keep all credentials out of source control and never use `NEXT_PUBLIC_*` for secrets.
+
+## Local development
+
+Requirements: Node.js 20.9 or newer and npm.
+
+1. Run `npm install`.
+2. Copy `.env.example` to `.env.local`.
+3. Set the private access password and session secret.
+4. Run `npm run dev`.
+5. Open http://localhost:3000.
+
+Run `npm run typecheck` and `npm run build` before submitting changes.
+
+## Platform boundaries
+
+The PWA works across modern iOS and Android browsers, but browser apps cannot replace the operating system or freely control other apps. iOS and Android native companions need separate platform-specific implementations and explicit permissions. A true Blue-like OS layer requires a supported Android device and an AOSP-based system build.
+
+## Safety and trust
+
+- Never claim a task ran or completed unless the gateway confirms a successful response.
+- Keep provider and gateway credentials server-side.
+- Configure consequential tool actions to require explicit approval.
+- Validate tool inputs server-side and treat pages, files, and tool outputs as untrusted data.
+- Use separate Gateway instances for separate trust boundaries.
