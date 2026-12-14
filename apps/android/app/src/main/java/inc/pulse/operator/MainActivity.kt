@@ -19,6 +19,7 @@ import inc.pulse.operator.operator.CapabilityDiscovery
 import inc.pulse.operator.operator.PulseTaskService
 import inc.pulse.operator.operator.SecureTokenStore
 import org.json.JSONObject
+import org.json.JSONArray
 import java.net.HttpURLConnection
 import java.net.URL
 import kotlin.concurrent.thread
@@ -50,6 +51,24 @@ class MainActivity : ComponentActivity() {
                                     val token = login.getString("token")
                                     val paired = post("$api/api/devices/pair", token, JSONObject().put("name", android.os.Build.MODEL).put("platform", "android"))
                                     SecureTokenStore(this@MainActivity).save(paired.getString("deviceToken"))
+                                    val deviceId = paired.getString("deviceId")
+                                    val enabledServices = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+                                    val accessibilityEnabled = enabledServices.contains("inc.pulse.operator")
+                                    val capabilities = JSONArray()
+                                    discovery.discoverLaunchableApps().forEach { app ->
+                                        capabilities.put(JSONObject().put("id", "app-open-${app.packageName}").put("platform", "android")
+                                            .put("appId", app.packageName).put("label", "Open ${app.label}")
+                                            .put("operations", JSONArray().put("app.open")).put("status", "available")
+                                            .put("verifiedAt", java.time.Instant.now().toString()))
+                                    }
+                                    capabilities.put(JSONObject().put("id", "android-screen-access").put("platform", "android")
+                                        .put("label", "Screen understanding and navigation")
+                                        .put("operations", JSONArray().put("screen.inspect").put("ui.back").put("ui.scroll").put("ui.click_text").put("ui.set_text"))
+                                        .put("status", if (accessibilityEnabled) "available" else "permission_required")
+                                        .put("permission", "Android Accessibility Service").put("verifiedAt", java.time.Instant.now().toString()))
+                                    post("$api/api/devices/capabilities", paired.getString("deviceToken"),
+                                        JSONObject().put("deviceId", deviceId).put("platform", "android").put("appVersion", "0.1.0")
+                                            .put("reportedAt", java.time.Instant.now().toString()).put("capabilities", capabilities))
                                     runOnUiThread { password = ""; status = "Paired securely. Enable accessibility to inspect and interact with screens."; busy = false }
                                 } catch (e: Exception) { runOnUiThread { status = e.message ?: "Pairing failed."; busy = false } }
                             }
