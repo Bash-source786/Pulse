@@ -23,7 +23,7 @@ class PulseTaskService:Service(){
  try{Thread.sleep(6000)}catch(_:InterruptedException){break}}}
  private fun execute(action:JSONObject,base:String,token:String){val id=action.optString("id");val service=PulseAccessibilityService.active;val op=action.optString("operation");val params=action.optJSONObject("parameters")?:JSONObject()
  val result=if(service==null)JSONObject().put("ok",false).put("error","Enable Pulse screen interaction in Android Accessibility settings.") else service.execute(op,action.optString("package_name").takeIf{it.isNotBlank()},params)
- val success=result.optBoolean("ok",false);request("$base/api/devices/tasks","POST",token,JSONObject().put("actionId",id).put("status",if(success)"completed" else "failed").put("result",result))}
+ val success=result.optBoolean("ok",false) && result.optBoolean("verified",false);request("$base/api/devices/tasks","POST",token,JSONObject().put("actionId",id).put("status",if(success)"completed" else "failed").put("result",result))}
  private fun request(url:String,method:String,token:String,body:JSONObject?):JSONObject?{val c=URL(url).openConnection() as HttpURLConnection;c.requestMethod=method;c.connectTimeout=5000;c.readTimeout=8000;c.setRequestProperty("Authorization","Bearer $token");c.setRequestProperty("Accept","application/json")
  if(body!=null){c.doOutput=true;c.setRequestProperty("Content-Type","application/json");c.outputStream.use{it.write(body.toString().toByteArray())}}
  return try{val stream=if(c.responseCode in 200..299)c.inputStream else c.errorStream;JSONObject(stream?.bufferedReader()?.use{it.readText()}?:"{}")}finally{c.disconnect()}}
