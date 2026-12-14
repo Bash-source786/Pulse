@@ -1,15 +1,25 @@
 {
   "expo": {
-    "name": "Tether",
-    "slug": "tether",
-    "scheme": "tether",
+    "name": "Pulse",
+    "slug": "pulse",
+    "scheme": "pulse",
     "version": "0.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
-    "ios": { "supportsTablet": true, "bundleIdentifier": "org.tether.operator" },
-    "android": { "package": "org.tether.operator", "edgeToEdgeEnabled": true },
-    "plugins": ["expo-router"],
-    "experiments": { "typedRoutes": true }
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "inc.pulse.operator"
+    },
+    "android": {
+      "package": "inc.pulse.operator",
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }
