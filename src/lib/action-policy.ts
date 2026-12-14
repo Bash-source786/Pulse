@@ -21,6 +21,8 @@ const OPERATION_RISK: Record<string, ActionRisk> = {
   "files.search": "read_only",
   "email.read": "read_only",
   "app.open": "reversible",
+  "ui.click_text": "reversible",
+  "ui.set_text": "reversible",
   "ui.scroll": "reversible",
   "ui.back": "reversible",
   "draft.create": "reversible",
