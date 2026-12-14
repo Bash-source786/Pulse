@@ -1,26 +1,36 @@
-# Pulse implementation status
-Last updated: 2026-12-14.
+# Pulse Inc. implementation status
+Updated: 14 December 2026.
 
-| Capability | Status | Notes |
-|---|---|---|
-| Conversational interface | Implemented in code | Existing Expo client; native shells started. |
-| Server-side model orchestration | Implemented in code | Provider-compatible endpoint; durable workflows remain. |
-| Secure mobile session storage | Implemented in code | Existing Expo client uses SecureStore. |
-| Android installed-app discovery | Implemented in code | Launcher-query results only; Android package visibility applies. |
-| Android app launch | Implemented in code | Launch intents for discoverable apps. |
-| Android screen inspection | Permission required | Opt-in AccessibilityService; user enables it in Settings. |
-| Android UI interaction | Permission required | Not wired to an authenticated task executor yet. |
-| iOS App Intents | Partially implemented | Intent foundation only; no universal app control. |
-| Dynamic multi-app execution | Not implemented | Requires capability transport, policy enforcement and durable orchestration. |
-| Voice / Realtime | Not implemented | No live voice capability is claimed. |
-| Cross-device memory | Not implemented | Database schema and user controls remain. |
-| Background durable workflows | Not implemented | Temporal and native worker integration remain. |
-| Consequential actions | Approval required | Exact-action approval must precede execution. |
-| Physical-device tests | Device verification pending | No real-device test is claimed. |
+## Implemented in repository
+- Independent Pulse branding, Next.js workspace and Expo transitional client.
+- Android Kotlin/Compose native shell.
+- Android launcher app discovery and launch.
+- Android opt-in AccessibilityService screen tree inspection and typed UI operations: inspect, back, scroll, exact-text click and exact-field text entry.
+- Android Keystore-backed encrypted device token storage.
+- Android foreground queue polling service.
+- iOS SwiftUI pairing screen and Keychain device credential storage.
+- iOS App Intents entry point; iOS correctly reports no arbitrary app-control capabilities.
+- OpenAI Agents SDK structured task planner with Zod schema validation.
+- PostgreSQL schema for devices, tasks, proposed actions, editable memory and audit events.
+- Device pairing, capability reporting, task planning, exact action approval, device queue, result reporting, task history, memory CRUD, task cancellation and device revocation APIs.
+- Risk classification and default-deny unknown operations.
+- GitHub Actions CI workflow.
 
-## Release gates
-1. Authenticated device channel and typed capability registry.
-2. External content isolated from user instructions.
-3. Exact-parameter approval for consequential actions.
-4. Native action result and independent verification.
-5. Physical Android and iPhone test coverage.
+## Not yet complete / not verified
+- The database migration has been committed but has NOT been applied to a dedicated Pulse database.
+- Production environment variables and Railway deployment have not been configured or verified.
+- The current workspace authentication is a single shared password, not multi-user production authentication.
+- No real Temporal workflow service or worker is connected yet; the current task queue is PostgreSQL-backed and foreground-polled.
+- No Realtime voice session is connected yet.
+- Android foreground service is not yet verified on physical hardware or across Android background restrictions.
+- Android UI actions are not yet independently verified for all operation types; no sending, purchase, payment, deletion, publishing or private-data sharing adapter is enabled.
+- iOS cannot inspect or operate arbitrary third-party app interfaces; only public Apple-supported APIs, App Intents and user-mediated integrations are possible.
+- No signed Xcode project, App Store release, Play Store release, physical-device test report or end-to-end multi-app acceptance test exists yet.
+
+## Release blockers
+1. Create and configure a dedicated Pulse database; apply the migration.
+2. Configure PULSE_DATABASE_URL, PULSE_OPENAI_API_KEY, PULSE_MODEL, PULSE_ACCESS_PASSWORD and PULSE_SESSION_SECRET.
+3. Deploy the server and verify API health.
+4. Build/install Android on a physical device, enable accessibility manually, pair, and run app-open/screen-inspection workflows.
+5. Add Temporal durable orchestration, voice, stronger auth, independent post-action verification and comprehensive tests.
+6. Build and sign the iOS project; validate all App Intents and supported integrations on hardware.
