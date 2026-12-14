@@ -1,94 +1,51 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import * as SecureStore from "expo-secure-store";
 
 const API_URL = process.env.EXPO_PUBLIC_TETHER_API_URL || "https://tether-web-production.up.railway.app";
+
 type Message = { role: "user" | "assistant"; content: string };
 
 export default function Home() {
   const [password, setPassword] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
-  const [sessionToken, setSessionToken] = useState("");
   const [task, setTask] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
 
-  useEffect(() => {
-    SecureStore.getItemAsync("tether.session").then(token => {
-      if (token) { setSessionToken(token); setAuthenticated(true); }
-    });
-  }, []);
-
   async function login() {
     setBusy(true); setError("");
     try {
-      const response = await fetch(API_URL + "/api/auth/login", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password })
-      });
+      const response = await fetch(`${API_URL}/api/auth/login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }), credentials: "include" });
       if (!response.ok) throw new Error("Login was not accepted. Check the password and server connection.");
-      const data = await response.json();
-      if (typeof data.token !== "string") throw new Error("The server did not return a mobile session.");
-      await SecureStore.setItemAsync("tether.session", data.token);
-      setSessionToken(data.token); setAuthenticated(true); setPassword("");
+      setAuthenticated(true); setPassword("");
     } catch (e) { setError(e instanceof Error ? e.message : "Could not sign in."); }
     finally { setBusy(false); }
   }
 
   async function send() {
-    const clean = task.trim();
-    if (!clean || busy) return;
-    setMessages(current => [...current, { role: "user", content: clean }]);
-    setTask(""); setBusy(true); setError("");
+    const clean = task.trim(); if (!clean || busy) return;
+    const next = [...messages, { role: "user" as const, content: clean }];
+    setMessages(next); setTask(""); setBusy(true); setError("");
     try {
-      const response = await fetch(API_URL + "/api/agent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + sessionToken },
-        body: JSON.stringify({ task: clean, history: messages })
-      });
+      const response = await fetch(`${API_URL}/api/agent`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task: clean, history: messages }), credentials: "include" });
       const data = await response.json();
       if (data.message) setMessages(current => [...current, { role: "assistant", content: data.message }]);
-      else setError(data.error || data.message || "Tether could not complete that request.");
+      else setError(data.error || "Tether could not complete that request.");
     } catch { setError("Could not reach Tether. Check your connection."); }
     finally { setBusy(false); }
   }
 
-  async function signOut() {
-    await SecureStore.deleteItemAsync("tether.session");
-    setSessionToken(""); setAuthenticated(false); setMessages([]);
-  }
-
   return <SafeAreaView style={s.safe}>
     <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <View style={s.header}>
-        <View style={s.logo}><Text style={s.logoText}>T</Text></View>
-        <View><Text style={s.brand}>Tether</Text><Text style={s.sub}>YOUR PERSONAL OPERATOR</Text></View>
-        <View style={s.spacer}/>
-        {authenticated ? <Pressable onPress={signOut}><Text style={s.liveText}>SIGN OUT</Text></Pressable> : <View style={s.live}><View style={s.dot}/><Text style={s.liveText}>PRIVATE</Text></View>}
-      </View>
-      {!authenticated ? <View style={s.login}>
-        <Text style={s.kicker}>WELCOME BACK</Text><Text style={s.title}>Your phone,{"\n"}with an operator.</Text>
-        <Text style={s.muted}>Sign in to your private Tether workspace.</Text>
-        <TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="Workspace password" placeholderTextColor="#66717d" style={s.input} onSubmitEditing={login}/>
-        <Pressable onPress={login} disabled={busy || !password} style={s.button}>{busy ? <ActivityIndicator color="#10140b"/> : <Text style={s.buttonText}>Continue</Text>}</Pressable>
-      </View> : <>
-        <ScrollView style={s.scroll} contentContainerStyle={s.messages}>
-          {messages.length === 0 && <View style={s.welcome}>
-            <Text style={s.kicker}>TETHER INTELLIGENCE</Text><Text style={s.title}>What can I{"\n"}take care of?</Text>
-            <Text style={s.muted}>Ask for help, research or a plan. Native phone capabilities will be added through platform permissions, not simulated.</Text>
-          </View>}
-          {messages.map((m, i) => <View key={i} style={[s.bubble, m.role === "user" ? s.userBubble : s.aiBubble]}>
-            <Text style={s.bubbleLabel}>{m.role === "user" ? "YOU" : "TETHER"}</Text><Text style={s.bubbleText}>{m.content}</Text>
-          </View>)}
-          {busy && <ActivityIndicator color="#c5f36b" style={{alignSelf:"flex-start",margin:12}}/>}
-        </ScrollView>
-        <View style={s.composer}>
-          <TextInput value={task} onChangeText={setTask} multiline placeholder="Tell Tether what you need…" placeholderTextColor="#66717d" style={s.task}/>
-          <Pressable onPress={send} disabled={busy || !task.trim()} style={[s.send, (!task.trim() || busy) && s.disabled]}><Text style={s.sendText}>↑</Text></Pressable>
-        </View>
-      </>}
+      <View style={s.header}><View style={s.logo}><Text style={s.logoText}>T</Text></View><View><Text style={s.brand}>Tether</Text><Text style={s.sub}>YOUR PERSONAL OPERATOR</Text></View><View style={s.spacer}/><View style={s.live}><View style={s.dot}/><Text style={s.liveText}>PRIVATE</Text></View></View>
+      {!authenticated ? <View style={s.login}><Text style={s.kicker}>WELCOME BACK</Text><Text style={s.title}>Your phone,{"\n"}with an operator.</Text><Text style={s.muted}>Sign in to your private Tether workspace.</Text><TextInput value={password} onChangeText={setPassword} secureTextEntry placeholder="Workspace password" placeholderTextColor="#66717d" style={s.input} onSubmitEditing={login}/><Pressable onPress={login} disabled={busy || !password} style={s.button}>{busy ? <ActivityIndicator color="#10140b"/> : <Text style={s.buttonText}>Continue</Text>}</Pressable></View> :
+      <><ScrollView style={s.scroll} contentContainerStyle={s.messages}>
+        {messages.length === 0 && <View style={s.welcome}><Text style={s.kicker}>TETHER INTELLIGENCE</Text><Text style={s.title}>What can I{"\n"}take care of?</Text><Text style={s.muted}>Ask for help, research or a plan. Connected phone capabilities will be added through native permissions, not simulated.</Text></View>}
+        {messages.map((m,i)=><View key={i} style={[s.bubble,m.role === "user" ? s.userBubble : s.aiBubble]}><Text style={s.bubbleLabel}>{m.role === "user" ? "YOU" : "TETHER"}</Text><Text style={s.bubbleText}>{m.content}</Text></View>)}
+        {busy && <ActivityIndicator color="#c5f36b" style={{alignSelf:"flex-start",margin:12}}/>}
+      </ScrollView><View style={s.composer}><TextInput value={task} onChangeText={setTask} multiline placeholder="Tell Tether what you need…" placeholderTextColor="#66717d" style={s.task}/><Pressable onPress={send} disabled={busy || !task.trim()} style={[s.send,(!task.trim()||busy)&&s.disabled]}><Text style={s.sendText}>↑</Text></Pressable></View></>}
       {!!error && <Text style={s.error}>{error}</Text>}
     </KeyboardAvoidingView>
   </SafeAreaView>;
