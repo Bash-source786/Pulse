@@ -4,6 +4,7 @@ import SwiftUI
     var body: some Scene { WindowGroup { OperatorHomeView().preferredColorScheme(.dark) } }
 }
 struct OperatorHomeView: View {
+    @StateObject private var liveActivity = PulseLiveActivityManager.shared
     @State private var server = ""
     @State private var password = ""
     @State private var status = PulseDeviceClient.shared.readToken() == nil ? "Not paired" : "Device paired"
@@ -18,6 +19,15 @@ struct OperatorHomeView: View {
             Button { Task { await pair() } } label: { if busy { ProgressView() } else { Text("Sign in and pair iPhone") } }
                 .buttonStyle(.borderedProminent).tint(Color(red:0.77,green:0.95,blue:0.42)).foregroundStyle(.black).disabled(busy || password.isEmpty || !server.hasPrefix("https://"))
             Text(status).font(.footnote).foregroundStyle(.secondary)
+            Button {
+                Task { await liveActivity.start(taskName: "Pulse operator") }
+            } label: {
+                Label("Show Pulse on Lock Screen", systemImage: "rectangle.stack.badge.play")
+            }.buttonStyle(.bordered).disabled(liveActivity.isActive)
+            if liveActivity.isActive {
+                Button("End Live Activity") { Task { await liveActivity.end() } }
+                    .buttonStyle(.bordered).tint(.secondary)
+            }
             Spacer()
             Text("Pulse will only report capabilities provided by iOS.").font(.caption).foregroundStyle(.tertiary)
         }.padding(24).frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.topLeading).background(Color(red:0.04,green:0.05,blue:0.07))
