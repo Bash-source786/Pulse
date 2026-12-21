@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
                             busy = true; status = "Signing in and pairing…"
                             thread {
                                 try {
-                                    val login = post("$api/api/auth/login", null, JSONObject().put("password", password))
+                                    val login = post("$api/api/auth/login", null, JSONObject().put("password", password).put("client", "native"))
                                     val token = login.getString("token")
                                     val paired = post("$api/api/devices/pair", token, JSONObject().put("name", android.os.Build.MODEL).put("platform", "android"))
                                     SecureTokenStore(this@MainActivity).save(paired.getString("deviceToken"))
