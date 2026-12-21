@@ -1,0 +1,41 @@
+create table if not exists pulse_private.integrations (
+ id uuid primary key default gen_random_uuid(),
+ owner_id text not null,
+ provider text not null,
+ external_account_id text,
+ display_name text,
+ status text not null default 'pending' check(status in ('pending','connected','revoked','error')),
+ scopes text[] not null default '{}',
+ access_token_ciphertext text,
+ refresh_token_ciphertext text,
+ token_iv text,
+ token_tag text,
+ token_expires_at timestamptz,
+ connected_at timestamptz,
+ revoked_at timestamptz,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now(),
+ unique(owner_id,provider,external_account_id)
+);
+create index if not exists pulse_integrations_owner_idx on pulse_private.integrations(owner_id,status);
+
+create table if not exists pulse_private.outbound_drafts (
+ id uuid primary key default gen_random_uuid(),
+ owner_id text not null,
+ provider text not null,
+ destination text not null check(char_length(destination) between 1 and 500),
+ content text not null check(char_length(content) between 1 and 20000),
+ content_hash text not null,
+ approved_hash text,
+ status text not null default 'draft' check(status in ('draft','approved','sent','failed','expired','revoked')),
+ created_at timestamptz not null default now(),
+ approved_at timestamptz,
+ sent_at timestamptz,
+ expires_at timestamptz not null,
+ result jsonb not null default '{}'::jsonb,
+ check(status not in ('approved','sent') or (approved_hash is not null and approved_hash=content_hash and approved_at is not null))
+);
+create index if not exists pulse_outbound_drafts_owner_idx on pulse_private.outbound_drafts(owner_id,created_at desc);
+create index if not exists pulse_outbound_drafts_queue_idx on pulse_private.outbound_drafts(status,expires_at);
+
+revoke all on pulse_private.integrations,pulse_private.outbound_drafts from public,anon,authenticated;
