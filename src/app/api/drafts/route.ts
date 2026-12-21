@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
+import { outboundContentHash } from "@/lib/outbound-approval";
 import { getPool } from "@/lib/db";
 import { getIntegrationProvider } from "@/lib/integrations/catalog";
 import { isValidSession } from "@/lib/session";
@@ -35,7 +36,7 @@ export async function POST(request: NextRequest) {
   const provider = getIntegrationProvider(input.provider)!;
   const content = input.content.trim();
   const destination = input.destination.trim();
-  const contentHash = createHash("sha256").update(JSON.stringify({ provider: provider.id, destination, content })).digest("hex");
+  const contentHash = outboundContentHash({ provider: provider.id, destination, content });
   const id = randomUUID();
   try {
     await getPool().query(
