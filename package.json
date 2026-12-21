@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "worker:temporal": "tsx src/temporal/worker.ts"
+    "worker:temporal": "tsx src/temporal/worker.ts",
+    "test": "tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "react": "19.2.1",

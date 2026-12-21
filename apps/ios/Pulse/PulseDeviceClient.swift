@@ -21,7 +21,7 @@ struct PulseDeviceClient {
     }
     func pair(server: String, password: String) async throws {
         guard let root = URL(string:server), root.scheme == "https" else { throw NSError(domain:"Pulse",code:1,userInfo:[NSLocalizedDescriptionKey:"Use your HTTPS Pulse server URL."]) }
-        let login = try await post(root.appending(path:"api/auth/login"),body:["password":password],token:nil)
+        let login = try await post(root.appending(path:"api/auth/login"),body:["password":password,"client":"native"],token:nil)
         guard let session = login["token"] as? String else { throw NSError(domain:"Pulse",code:2,userInfo:[NSLocalizedDescriptionKey:"Pulse did not return a session token."]) }
         let paired = try await post(root.appending(path:"api/devices/pair"),body:["name":ProcessInfo.processInfo.hostName,"platform":"ios"],token:session)
         guard let token = paired["deviceToken"] as? String else { throw NSError(domain:"Pulse",code:3,userInfo:[NSLocalizedDescriptionKey:"Pulse did not return a device credential."]) }
