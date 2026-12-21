@@ -44,6 +44,7 @@ final class PulseLiveActivityManager: ObservableObject {
 
     func end() async {
         guard let activity else { return }
+        await PulseDeviceClient.shared.revokeLiveActivityToken(activityID: activity.id)
         await activity.end(nil, dismissalPolicy: .immediate)
         self.activity = nil
         isActive = false
