@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createHash, timingSafeEqual } from "node:crypto";
+import { exactOutboundContentMatch } from "@/lib/outbound-approval";
 import { getPool } from "@/lib/db";
 import { isValidSession } from "@/lib/session";
 
@@ -29,9 +29,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ dr
       return NextResponse.json({ error: "This draft is unavailable, expired or already reviewed." }, { status: 409 });
     }
     const draft = found.rows[0];
-    const submittedHash = createHash("sha256").update(JSON.stringify({ provider: input.provider, destination: input.destination, content: input.content })).digest("hex");
     const expected = String(draft.content_hash);
-    const exact = submittedHash.length === expected.length && timingSafeEqual(Buffer.from(submittedHash), Buffer.from(expected));
+    const exact = exactOutboundContentMatch(expected, { provider: input.provider, destination: input.destination, content: input.content });
     if (!exact || input.provider !== draft.provider || input.destination !== draft.destination || input.content !== draft.content) {
       await client.query("rollback");
       return NextResponse.json({ error: "The content or destination changed. Review the updated draft and approve it again." }, { status: 409 });
