@@ -34,3 +34,22 @@ Updated: 21 December 2026.
 
 ## Release decision
 Do not expose this deployment as a public multi-user service. Do not describe Pulse as universally capable of controlling phones. A public launch requires a real per-user identity and tenant-isolation model, production infrastructure, independent security review and physical-device acceptance tests on each supported platform.
+
+## Additional work: integrations, outbound consent and lock-screen status
+
+- Added a provider catalogue for major social, messaging, productivity and storage services, with each platform's approval and permission constraints documented.
+- Added an authenticated integration-status endpoint and database schema for per-user provider connections. Provider-specific OAuth flows and live adapters are not yet implemented; catalogue entries are not presented as connected.
+- Added AI-assisted social draft generation with a factuality-focused prompt.
+- Added outbound draft storage, immutable content/destination/provider fingerprints, exact-content approval, expiry and audit events. Approval does not send or publish; provider send adapters remain a release blocker.
+- Added Android foreground-notification actions to pause, resume and stop work that was already approved. Notification permission is requested before starting the operator.
+- Added iOS ActivityKit Live Activity widget source, push-token registration endpoint and APNs status-update sender. APNs credentials and signed physical-device validation are required.
+- Updated the web interface with a quieter system-font visual style, a provider catalogue, and an outgoing-draft review area.
+
+## Remaining release blockers for this milestone
+
+- Shared `workspace` identity is still not multi-user safe. Per-user accounts and tenant isolation must come before real customer OAuth connections.
+- No social provider has a complete, verified OAuth + API adapter in this branch. Platform API access, app review, scopes and account eligibility vary.
+- The outbound draft approval path is implemented, but no social post/message is sent because provider execution adapters are not yet wired. This is intentional.
+- Android lock-screen controls manage the existing foreground service only. Long-running background work remains subject to OS limits and requires reliable push/wakeup and recovery design.
+- iOS Live Activities can display APNs status updates. They do not permit continuous execution or unrestricted control from the lock screen. APNs keys, signing and real-device testing remain required.
+- No production APNs key, social provider credentials or production database migration has been configured or verified.
