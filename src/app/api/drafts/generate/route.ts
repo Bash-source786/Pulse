@@ -26,7 +26,7 @@ export async function POST(request: NextRequest) {
       context: typeof input.context === "string" ? input.context : undefined
     });
     const content = generated.content.trim();
-    return NextResponse.json({ provider: input.provider, destination: input.destination.trim(), content, notes: generated.notes, missingInformation: generated.missingInformation, status: "draft", requiresApproval: true }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ provider: input.provider, destination: input.destination.trim(), content, notes: generated.notes, missingInformation: generated.missingInformation, status: "preview", requiresApproval: false }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Pulse could not prepare that draft." }, { status: 503 });
   }
