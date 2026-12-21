@@ -39,3 +39,13 @@ create index if not exists pulse_outbound_drafts_owner_idx on pulse_private.outb
 create index if not exists pulse_outbound_drafts_queue_idx on pulse_private.outbound_drafts(status,expires_at);
 
 revoke all on pulse_private.integrations,pulse_private.outbound_drafts from public,anon,authenticated;
+
+create table if not exists pulse_private.outbound_draft_events (
+ id bigint generated always as identity primary key,
+ draft_id uuid not null references pulse_private.outbound_drafts(id) on delete cascade,
+ event_type text not null check(event_type in ('created','approved','revoked','sent','failed')),
+ detail jsonb not null default '{}'::jsonb,
+ created_at timestamptz not null default now()
+);
+create index if not exists pulse_outbound_draft_events_idx on pulse_private.outbound_draft_events(draft_id,created_at);
+revoke all on pulse_private.outbound_draft_events from public,anon,authenticated;
