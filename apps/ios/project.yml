@@ -25,6 +25,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: inc.pulse.operator
         PRODUCT_NAME: Pulse
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
         CODE_SIGN_STYLE: Automatic
         SWIFT_VERSION: "5.9"
 
