@@ -20,7 +20,7 @@ export type ProviderPublishResult = {
 
 export interface SocialConnector {
   readonly providerId: string;
-  publish(draft: ApprovedOutboundDraft): Promise<ProviderPublishResult>;
+  publish(draft: ApprovedOutboundDraft, idempotencyKey: string): Promise<ProviderPublishResult>;
 }
 
 const connectors = new Map<string, SocialConnector>();
@@ -72,7 +72,7 @@ export async function recordOutboundProviderSuccess(
     await client.query("begin");
     const updated = await client.query(
       "update pulse_private.outbound_drafts set status='sent',sent_at=now(),result=$2::jsonb " +
-      "where id=$1 and owner_id=$3 and status='approved' and approved_hash=content_hash and expires_at>now() returning id",
+      "where id=$1 and owner_id=$3 and status='sending' and approved_hash=content_hash and expires_at>now() returning id",
       [draft.id, JSON.stringify(result), draft.ownerId]
     );
     if (!updated.rowCount) throw new Error("Draft is no longer eligible for execution.");
@@ -93,7 +93,25 @@ export async function executeApprovedOutboundDraft(draftId: string, ownerId: str
   const draft = await loadApprovedOutboundDraft(draftId, ownerId);
   const connector = getSocialConnector(draft.provider);
   if (!connector) throw new Error("This provider does not have a verified publishing adapter configured.");
-  const result = await connector.publish(draft);
-  await recordOutboundProviderSuccess(draft, result);
-  return result;
+  const claimed = await getPool().query(
+    "update pulse_private.outbound_drafts set status='sending' where id=$1 and owner_id=$2 and status='approved' " +
+    "and approved_hash=content_hash and expires_at>now() returning id",
+    [draft.id, ownerId]
+  );
+  if (!claimed.rowCount) throw new Error("Draft was already claimed, changed or expired.");
+  try {
+    const result = await connector.publish(draft, draft.id);
+    await recordOutboundProviderSuccess(draft, result);
+    return result;
+  } catch (error) {
+    await getPool().query(
+      "update pulse_private.outbound_drafts set status='failed',result=$2::jsonb where id=$1 and status='sending'",
+      [draft.id, JSON.stringify({ error: error instanceof Error ? error.message.slice(0, 500) : "Provider request failed." })]
+    );
+    await getPool().query(
+      "insert into pulse_private.outbound_draft_events(draft_id,event_type,detail) values($1,'failed',$2::jsonb)",
+      [draft.id, JSON.stringify({ reason: "provider_execution_failed" })]
+    );
+    throw error;
+  }
 }
