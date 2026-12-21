@@ -104,7 +104,7 @@ export async function POST(request: NextRequest) {
         [updated.rows[0].task_id, aggregate.rows[0].failed > 0 ? "failed" : "completed"]
       );
     }
-    void sendLiveActivityUpdate(device.owner_id, input.status === "completed" ? "An approved action finished on your device." : "An approved action needs attention.", input.status === "failed").catch(() => {});
+    void sendLiveActivityUpdate(device.owner_id, input.status === "completed" ? "An approved action finished on your device." : "An approved action needs attention.", false).catch(() => {});
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Could not save the action result." }, { status: 503 });
