@@ -18,9 +18,25 @@ targets:
     platform: iOS
     sources:
       - path: Pulse
+    dependencies:
+      - target: PulseLiveActivityWidget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: inc.pulse.operator
         PRODUCT_NAME: Pulse
         CODE_SIGN_STYLE: Automatic
         SWIFT_VERSION: "5.9"
+
+  PulseLiveActivityWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PulseLiveActivityWidget
+      - path: Pulse/PulseLiveActivityAttributes.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: inc.pulse.operator.liveactivity
+        PRODUCT_NAME: PulseLiveActivityWidget
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
