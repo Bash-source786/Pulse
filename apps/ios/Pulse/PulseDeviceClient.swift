@@ -13,6 +13,25 @@ struct PulseDeviceClient {
         let status = SecItemAdd(item as CFDictionary,nil)
         guard status == errSecSuccess else { throw NSError(domain:"PulseKeychain",code:Int(status)) }
     }
+    func saveServer(_ server: String) {
+        UserDefaults.standard.set(server, forKey: "pulse.server-url")
+    }
+    func readServer() -> String? {
+        UserDefaults.standard.string(forKey: "pulse.server-url")
+    }
+    func registerLiveActivityToken(_ tokenData: Data, activityID: String) async {
+        guard let server = readServer(), let root = URL(string: server), let deviceToken = readToken() else { return }
+        let pushToken = tokenData.map { String(format: "%02x", $0) }.joined()
+        do {
+            _ = try await post(
+                root.appending(path: "api/devices/live-activity"),
+                body: ["activityId": activityID, "pushToken": pushToken],
+                token: deviceToken
+            )
+        } catch {
+            // Registration can be retried when ActivityKit rotates the push token.
+        }
+    }
     func readToken() -> String? {
         let query: [String:Any] = [kSecClass as String:kSecClassGenericPassword,kSecAttrService as String:service,kSecAttrAccount as String:"device-token",kSecReturnData as String:true,kSecMatchLimit as String:kSecMatchLimitOne]
         var result: CFTypeRef?
@@ -26,6 +45,7 @@ struct PulseDeviceClient {
         let paired = try await post(root.appending(path:"api/devices/pair"),body:["name":ProcessInfo.processInfo.hostName,"platform":"ios"],token:session)
         guard let token = paired["deviceToken"] as? String else { throw NSError(domain:"Pulse",code:3,userInfo:[NSLocalizedDescriptionKey:"Pulse did not return a device credential."]) }
         try saveToken(token)
+        saveServer(root.absoluteString.trimmingCharacters(in: CharacterSet(charactersIn: "/")))
         // iOS intentionally reports no arbitrary-app UI automation capability.
         let manifest: [String:Any] = ["deviceId":paired["deviceId"] as? String ?? "","platform":"ios","appVersion":"0.1.0","reportedAt":ISO8601DateFormatter().string(from:Date()),"capabilities":[] as [[String:Any]]]
         _ = try await post(root.appending(path:"api/devices/capabilities"),body:manifest,token:token)
