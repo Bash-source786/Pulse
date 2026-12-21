@@ -45,6 +45,11 @@ Set an Apple development team and test on a physical iPhone. iOS does not permit
 ## Dedicated infrastructure
 Configure server-only variables from `.env.example`. Apply the Pulse migration only to a new, dedicated Pulse PostgreSQL/Supabase project. Never reuse BasePay database credentials. The repository does not apply migrations automatically.
 
+## Integrations and approval
+See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) for provider-specific API constraints and the exact-content approval model. A provider in the catalogue is not automatically connected; OAuth adapters, developer approvals and per-user credentials are still required. Draft approval does not send or publish content.
+
+See [docs/NOTIFICATIONS.md](docs/NOTIFICATIONS.md) for Android lock-screen controls and iOS Live Activity/APNs setup.
+
 ## Safety boundaries
 - A model plan is a proposal, never proof that an action happened.
 - Unknown or unsupported operations are not queued.
