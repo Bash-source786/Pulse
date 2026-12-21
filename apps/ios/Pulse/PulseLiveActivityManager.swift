@@ -18,13 +18,14 @@ final class PulseLiveActivityManager: ObservableObject {
         let attributes = PulseLiveActivityAttributes(taskID: UUID().uuidString, taskName: taskName)
         let state = PulseLiveActivityAttributes.ContentState(detail: "Waiting for approved work", isPaused: false, updatedAt: Date())
         do {
-            activity = try Activity.request(
+            let created = try Activity.request(
                 attributes: attributes,
                 content: ActivityContent(state: state, staleDate: Date().addingTimeInterval(60 * 60)),
                 pushType: .token
             )
+            activity = created
             isActive = true
-            let current = activity
+            let current = created
             Task {
                 for await token in current.pushTokenUpdates {
                     await PulseDeviceClient.shared.registerLiveActivityToken(token, activityID: current.id)
