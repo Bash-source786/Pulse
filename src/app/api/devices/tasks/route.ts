@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
          join pulse_private.tasks t on t.id=a.task_id
          join pulse_private.devices d on d.id=$1 and d.revoked_at is null
          where a.status='approved'
+           and a.operation in ('app.open','screen.inspect','ui.scroll','ui.back','ui.click_text','ui.set_text')
            and t.owner_id=$2
            and (t.device_id is null or t.device_id=$1)
            and exists (
