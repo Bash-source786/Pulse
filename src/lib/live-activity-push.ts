@@ -44,7 +44,7 @@ export async function sendLiveActivityUpdate(
     }
   };
   await Promise.allSettled(result.rows.map(async row => {
-    await fetch(host + "/3/device/" + row.push_token, {
+    const response = await fetch(host + "/3/device/" + row.push_token, {
       method: "POST",
       headers: {
         authorization: "bearer " + token,
@@ -56,5 +56,11 @@ export async function sendLiveActivityUpdate(
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(8000)
     });
+    if (response.status === 410) {
+      await getPool().query(
+        "update pulse_private.device_live_activities set revoked_at=now(),updated_at=now() where push_token=$1",
+        [row.push_token]
+      );
+    }
   }));
 }
