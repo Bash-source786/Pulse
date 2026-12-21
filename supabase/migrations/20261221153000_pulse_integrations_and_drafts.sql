@@ -27,13 +27,13 @@ create table if not exists pulse_private.outbound_drafts (
  content text not null check(char_length(content) between 1 and 20000),
  content_hash text not null,
  approved_hash text,
- status text not null default 'draft' check(status in ('draft','approved','sent','failed','expired','revoked')),
+ status text not null default 'draft' check(status in ('draft','approved','sending','sent','failed','expired','revoked')),
  created_at timestamptz not null default now(),
  approved_at timestamptz,
  sent_at timestamptz,
  expires_at timestamptz not null,
  result jsonb not null default '{}'::jsonb,
- check(status not in ('approved','sent') or (approved_hash is not null and approved_hash=content_hash and approved_at is not null))
+ check(status not in ('approved','sending','sent') or (approved_hash is not null and approved_hash=content_hash and approved_at is not null))
 );
 create index if not exists pulse_outbound_drafts_owner_idx on pulse_private.outbound_drafts(owner_id,created_at desc);
 create index if not exists pulse_outbound_drafts_queue_idx on pulse_private.outbound_drafts(status,expires_at);
