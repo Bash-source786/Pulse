@@ -21,6 +21,9 @@ export async function GET(request: NextRequest) {
       note: "A catalogue entry is not a connected account. Provider-specific OAuth adapters, credentials and platform approvals are required."
     }, { headers: { "Cache-Control": "no-store" } });
   } catch {
-    return NextResponse.json({ error: "Integration status is unavailable. Apply the Pulse integrations migration." }, { status: 503 });
+    return NextResponse.json({
+      providers: INTEGRATION_CATALOG.map(provider => ({ ...provider, connected: false, displayName: null, grantedScopes: [] })),
+      note: "The provider catalogue is available, but connection status is unavailable until the Pulse integrations migration is applied."
+    }, { headers: { "Cache-Control": "no-store" } });
   }
 }
