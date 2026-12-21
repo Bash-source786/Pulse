@@ -41,8 +41,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ dr
       [draftId]
     );
     await client.query(
-      "insert into pulse_private.task_events(task_id,event_type,detail) select id,'outbound_content_approved',$2::jsonb from pulse_private.tasks where false",
-      [JSON.stringify({ draftId, provider: draft.provider, destination: draft.destination, contentHash: expected })]
+      "insert into pulse_private.outbound_draft_events(draft_id,event_type,detail) values($1,'approved',$2::jsonb)",
+      [draftId, JSON.stringify({ provider: draft.provider, destination: draft.destination, contentHash: expected })]
     );
     await client.query("commit");
     return NextResponse.json({ id: draftId, status: "approved", contentHash: expected, externalActionExecuted: false }, { headers: { "Cache-Control": "no-store" } });
