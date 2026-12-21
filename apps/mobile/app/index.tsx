@@ -35,7 +35,7 @@ export default function Home() {
     try {
       const response = await fetch(API_URL + "/api/auth/login", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password })
+        body: JSON.stringify({ password, client: "native" })
       });
       if (!response.ok) throw new Error("Login was not accepted. Check the password and server connection.");
       const data = await response.json();
