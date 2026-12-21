@@ -14,15 +14,15 @@ export type ActionApproval = { approved: true; fingerprint: string; approvedAt: 
 
 const OPERATION_RISK: Record<string, ActionRisk> = {
   "app.list": "read_only",
-  "screen.inspect": "read_only",
+  "screen.inspect": "privacy",
   "screen.find": "read_only",
   "calendar.read": "read_only",
   "contacts.search": "read_only",
   "files.search": "read_only",
   "email.read": "read_only",
   "app.open": "reversible",
-  "ui.click_text": "reversible",
-  "ui.set_text": "reversible",
+  "ui.click_text": "destructive",
+  "ui.set_text": "destructive",
   "ui.scroll": "reversible",
   "ui.back": "reversible",
   "draft.create": "reversible",
