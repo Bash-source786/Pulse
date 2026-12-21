@@ -3,7 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as SecureStore from "expo-secure-store";
 
-const API_URL = (process.env.EXPO_PUBLIC_PULSE_API_URL || "").replace(/\\/+$/, "");
+const API_URL = (process.env.EXPO_PUBLIC_PULSE_API_URL || "").replace(/\/+$/, "");
 const API_URL_VALID = (() => {
   try {
     const parsed = new URL(API_URL);
