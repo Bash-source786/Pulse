@@ -24,6 +24,12 @@ final class PulseLiveActivityManager: ObservableObject {
                 pushType: .token
             )
             isActive = true
+            let current = activity
+            Task {
+                for await token in current.pushTokenUpdates {
+                    await PulseDeviceClient.shared.registerLiveActivityToken(token, activityID: current.id)
+                }
+            }
         } catch {
             isActive = false
         }
