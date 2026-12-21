@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { extractBearerToken } from "../src/lib/device-auth";
 import { validateCapabilityManifest } from "../src/lib/capability-registry";
 import { validateTaskPlan } from "../src/lib/task-planner";
+import { classifyAction } from "../src/lib/action-policy";
 
 const manifest = {
   deviceId: "device-12345678",
@@ -89,4 +90,10 @@ test("task planner queues nothing when no device capability has been verified", 
   assert.ok(plan);
   assert.equal(plan.actions.length, 0);
   assert.match(plan.requiresUserInput ?? "", /not supported/i);
+});
+
+test("screen inspection and UI mutations are classified as sensitive", () => {
+  assert.equal(classifyAction("screen.inspect"), "privacy");
+  assert.equal(classifyAction("ui.click_text"), "destructive");
+  assert.equal(classifyAction("ui.set_text"), "destructive");
 });
