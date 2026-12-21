@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getPool } from "@/lib/db";
+import { sendLiveActivityUpdate } from "@/lib/live-activity-push";
 
 export const runtime = "nodejs";
 
@@ -58,6 +59,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ ta
       [taskId, JSON.stringify({ actionIds: input.actionIds })]
     );
     await client.query("commit");
+    void sendLiveActivityUpdate("workspace", "Approved work is queued on your device.").catch(() => {});
     return NextResponse.json({ approved: approved.rows.map(row => row.id) }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     await client.query("rollback");
