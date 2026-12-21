@@ -19,6 +19,16 @@ struct PulseDeviceClient {
     func readServer() -> String? {
         UserDefaults.standard.string(forKey: "pulse.server-url")
     }
+    func revokeLiveActivityToken(activityID: String) async {
+        guard let server = readServer(), let root = URL(string: server), let deviceToken = readToken(),
+              let url = URL(string: root.absoluteString + "/api/devices/live-activity") else { return }
+        var request = URLRequest(url: url)
+        request.httpMethod = "DELETE"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("Bearer \(deviceToken)", forHTTPHeaderField: "Authorization")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["activityId": activityID])
+        _ = try? await URLSession.shared.data(for: request)
+    }
     func registerLiveActivityToken(_ tokenData: Data, activityID: String) async {
         guard let server = readServer(), let root = URL(string: server), let deviceToken = readToken() else { return }
         let pushToken = tokenData.map { String(format: "%02x", $0) }.joined()
