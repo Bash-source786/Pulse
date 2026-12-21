@@ -1,9 +1,14 @@
 package inc.pulse.operator
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,6 +40,14 @@ class MainActivity : ComponentActivity() {
             var status by remember { mutableStateOf(if (SecureTokenStore(this).read() != null) "Device paired" else "Not paired") }
             var busy by remember { mutableStateOf(false) }
             var apps by remember { mutableStateOf(emptyList<AppCapability>()) }
+            val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+                if (granted) {
+                    startForegroundService(Intent(this@MainActivity, PulseTaskService::class.java))
+                    status = "Pulse is listening for tasks you have already approved."
+                } else {
+                    status = "Notifications are disabled. Enable Pulse notifications in Settings to use lock-screen controls."
+                }
+            }
             MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFFC5F36B), background = Color(0xFF0B0D10), surface = Color(0xFF151A20))) {
                 Surface(Modifier.fillMaxSize(), color = Color(0xFF0B0D10)) {
                     Column(Modifier.fillMaxSize().padding(22.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -74,7 +87,14 @@ class MainActivity : ComponentActivity() {
                             }
                         }) { Text(if (busy) "Connecting…" else "Sign in and pair device") }
                         OutlinedButton(onClick = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }) { Text("Enable screen interaction permission") }
-                        Button(onClick = { startForegroundService(Intent(this@MainActivity, PulseTaskService::class.java)); status = "Pulse is listening for approved tasks." }) { Text("Start task operator") }
+                        Button(onClick = {
+                            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else {
+                                startForegroundService(Intent(this@MainActivity, PulseTaskService::class.java))
+                                status = "Pulse is listening for tasks you have already approved."
+                            }
+                        }) { Text("Start task operator") }
                         OutlinedButton(onClick = { stopService(Intent(this@MainActivity, PulseTaskService::class.java)); status = "Task operator stopped." }) { Text("Stop task operator") }
                         Text(status, color = Color.LightGray)
                         Divider()
