@@ -39,11 +39,25 @@ export async function POST(request: NextRequest) {
   const contentHash = outboundContentHash({ provider: provider.id, destination, content });
   const id = randomUUID();
   try {
-    await getPool().query(
-      "insert into pulse_private.outbound_drafts(id,owner_id,provider,destination,content,content_hash,status,expires_at) " +
-      "values($1,$2,$3,$4,$5,$6,'draft',now()+interval '24 hours')",
-      [id, OWNER, provider.id, destination, content, contentHash]
-    );
+    const client = await getPool().connect();
+    try {
+      await client.query("begin");
+      await client.query(
+        "insert into pulse_private.outbound_drafts(id,owner_id,provider,destination,content,content_hash,status,expires_at) " +
+        "values($1,$2,$3,$4,$5,$6,'draft',now()+interval '24 hours')",
+        [id, OWNER, provider.id, destination, content, contentHash]
+      );
+      await client.query(
+        "insert into pulse_private.outbound_draft_events(draft_id,event_type,detail) values($1,'created',$2::jsonb)",
+        [id, JSON.stringify({ provider: provider.id, destination, contentHash })]
+      );
+      await client.query("commit");
+    } catch (error) {
+      await client.query("rollback");
+      throw error;
+    } finally {
+      client.release();
+    }
     return NextResponse.json({ id, provider: provider.id, destination, content, contentHash, status: "draft", requiresApproval: true }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Could not save this draft. Apply the Pulse integrations migration first." }, { status: 503 });
