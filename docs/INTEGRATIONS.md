@@ -17,6 +17,7 @@ Pulse must never request or store a user's social password. Use OAuth, provider-
 - Provider catalogue and requirements are present.
 - The integration listing endpoint is authenticated.
 - The database migration defines per-owner integration records for encrypted credentials and provider metadata.
+- An AES-256-GCM token vault binds encrypted OAuth tokens to an owner/provider context. Configure a 32-byte base64 key as `PULSE_INTEGRATION_ENCRYPTION_KEY` before any OAuth adapter is allowed to store credentials.
 - Provider-specific OAuth adapters and account connection flows are **not yet implemented**.
 - The catalogue therefore reports services as not connected. It must not be presented as a working integration directory until the adapters and credentials are configured and tested.
 - A generic app-opening capability on Android is not equivalent to account access or permission to send/post.
