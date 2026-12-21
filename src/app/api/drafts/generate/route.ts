@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { randomUUID } from "node:crypto";
-import { getPool } from "@/lib/db";
 import { getIntegrationProvider } from "@/lib/integrations/catalog";
 import { isValidSession } from "@/lib/session";
 import { generateSocialDraft } from "@/lib/social-draft";
-import { outboundContentHash } from "@/lib/outbound-approval";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -29,28 +26,7 @@ export async function POST(request: NextRequest) {
       context: typeof input.context === "string" ? input.context : undefined
     });
     const content = generated.content.trim();
-    const hash = outboundContentHash({ provider: input.provider, destination: input.destination.trim(), content });
-    const id = randomUUID();
-    const client = await getPool().connect();
-    try {
-      await client.query("begin");
-      await client.query(
-        "insert into pulse_private.outbound_drafts(id,owner_id,provider,destination,content,content_hash,status,expires_at) " +
-        "values($1,'workspace',$2,$3,$4,$5,'draft',now()+interval '24 hours')",
-        [id, input.provider, input.destination.trim(), content, hash]
-      );
-      await client.query(
-        "insert into pulse_private.outbound_draft_events(draft_id,event_type,detail) values($1,'created',$2::jsonb)",
-        [id, JSON.stringify({ provider: input.provider, destination: input.destination.trim(), contentHash: hash, generatedBy: "pulse-ai" })]
-      );
-      await client.query("commit");
-    } catch (error) {
-      await client.query("rollback");
-      throw error;
-    } finally {
-      client.release();
-    }
-    return NextResponse.json({ id, provider: input.provider, destination: input.destination.trim(), content, notes: generated.notes, missingInformation: generated.missingInformation, status: "draft", requiresApproval: true }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ provider: input.provider, destination: input.destination.trim(), content, notes: generated.notes, missingInformation: generated.missingInformation, status: "draft", requiresApproval: true }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "Pulse could not prepare that draft." }, { status: 503 });
   }
