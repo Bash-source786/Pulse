@@ -1,6 +1,8 @@
 # Pulse Inc.
 
-**One app. One agent. Your entire digital life.**
+**One app. One agent. Built together.**
+
+Pip is Pulse’s assistant. The Pulse team is building the product together; friends and collaborators can submit feature ideas through the repository’s feature-request form.
 
 Pulse is a permission-aware autonomous phone operator. This codebase is independent of BasePay: separate product, application IDs, backend configuration and database schema.
 
@@ -12,6 +14,10 @@ Pulse is a permission-aware autonomous phone operator. This codebase is independ
 - `src/app/api`: task, memory, device pairing, action queue and Realtime voice endpoints.
 - `src/temporal`: durable workflow and worker.
 - `supabase/migrations`: dedicated Pulse database schema.
+
+## Team contributions
+
+Use the [Pulse feature request form](https://github.com/Bash-source786/Pulse/issues/new?template=feature_request.yml) to suggest capabilities, integrations, fixes or improvements. Please do not include passwords, API keys, personal data or other secrets in an issue.
 
 ## Development
 ### Web backend
