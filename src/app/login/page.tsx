@@ -31,14 +31,14 @@ export default function LoginPage() {
   return (
     <main className="auth-shell">
       <form className="auth-card" onSubmit={submit}>
-        <div className="brand"><span className="brand-mark">T</span><span>Tether</span></div>
+        <div className="brand"><span className="brand-mark">P</span><span>Pulse</span></div>
         <div className="eyebrow">PRIVATE WORKSPACE</div>
         <h1>Welcome back.</h1>
-        <p>Enter your private access password to open Tether.</p>
+        <p>Enter the team access password to open Pulse.</p>
         <label htmlFor="password">Access password</label>
         <input id="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
         {error && <div className="notice" role="alert">{error}</div>}
-        <button type="submit" disabled={busy || !password}>{busy ? "Signing in…" : "Open Tether"}</button>
+        <button type="submit" disabled={busy || !password}>{busy ? "Signing in…" : "Open Pulse"}</button>
         <small>Your session is protected by an HTTP-only, signed cookie.</small>
       </form>
     </main>
