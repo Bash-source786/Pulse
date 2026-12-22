@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest an idea or improvement for Pulse.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for helping build Pulse. Please share a clear idea; the team will review it."
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like Pulse to do?
+      description: Describe the task, problem or opportunity.
+      placeholder: "I wish Pip could..."
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How should it work?
+      description: Explain the experience you have in mind.
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else?
+      description: Examples, integrations, devices or edge cases.
+    validations:
+      required: false
